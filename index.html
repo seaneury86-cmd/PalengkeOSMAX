@@ -70,8 +70,8 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    button:not(:disabled):active {
-      transform: translateY(1px);
+    button:not(:disabled):not(.magnetic-button):active {
+      transform: translateY(1px) scale(.985);
     }
 
     .card {
@@ -165,13 +165,24 @@
       position: relative;
     }
 
-    [role="tab"][aria-selected="true"]::after {
+    [role="tab"]::after {
       content: "";
       position: absolute;
       inset: auto 18% -1px;
       height: 2px;
       border-radius: 999px;
       background: currentColor;
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform .24s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    [role="tab"][aria-selected="true"]::after {
+      transform: scaleX(1);
+    }
+
+    [role="tab"][aria-selected="false"]::after {
+      transform: scaleX(0);
     }
 
     input, select {
@@ -327,6 +338,145 @@
 
     .dark .admin-metric {
       background: rgba(24, 24, 27, .58);
+    }
+
+    .spotlight-card {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+    }
+
+    .spotlight-card::before {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(240px circle at var(--spotlight-x, 50%) var(--spotlight-y, 0%), rgba(161, 161, 170, .16), transparent 72%);
+      content: "";
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+
+    .spotlight-card:hover::before,
+    .spotlight-card:focus-within::before {
+      opacity: 1;
+    }
+
+    .spotlight-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .magnetic-button {
+      --magnetic-x: 0px;
+      --magnetic-y: 0px;
+      --press-scale: 1;
+      transform: translate3d(var(--magnetic-x), var(--magnetic-y), 0) scale(var(--press-scale));
+      transition: transform .2s cubic-bezier(.22, 1, .36, 1), background-color .16s ease, border-color .16s ease, color .16s ease, opacity .16s ease;
+      will-change: transform;
+    }
+
+    .magnetic-button:active {
+      --press-scale: .97;
+    }
+
+    .expand-button-arrow {
+      display: inline-block;
+      width: 0;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateX(-4px);
+      transition: width .22s cubic-bezier(.22, 1, .36, 1), opacity .16s ease, transform .22s cubic-bezier(.22, 1, .36, 1), margin-left .22s ease;
+    }
+
+    .expand-button:hover .expand-button-arrow,
+    .expand-button:focus-visible .expand-button-arrow {
+      width: 1rem;
+      margin-left: .35rem;
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .space-card-expansion {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows .28s cubic-bezier(.22, 1, .36, 1), opacity .2s ease;
+    }
+
+    .space-listing-card.is-expanded .space-card-expansion {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .space-card-expansion-inner {
+      overflow: hidden;
+    }
+
+    .sort-entry {
+      animation: sortEntry .24s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    .dragging-row {
+      opacity: .45;
+    }
+
+    #stall-directory-rows tr[draggable="true"] {
+      cursor: grab;
+    }
+
+    #stall-directory-rows tr[draggable="true"]:active {
+      cursor: grabbing;
+    }
+
+    .drag-over-row {
+      box-shadow: inset 0 2px 0 #71717a;
+    }
+
+    #theme-toggle svg {
+      position: absolute;
+      transition: opacity .2s ease, transform .28s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    #icon-moon {
+      opacity: 1;
+      transform: rotate(0) scale(1);
+    }
+
+    #icon-sun {
+      opacity: 0;
+      transform: rotate(-80deg) scale(.55);
+    }
+
+    .dark #icon-moon {
+      opacity: 0;
+      transform: rotate(80deg) scale(.55);
+    }
+
+    .dark #icon-sun {
+      opacity: 1;
+      transform: rotate(0) scale(1);
+    }
+
+    #toast-undo-button {
+      border-radius: .4rem;
+      padding: .2rem .4rem;
+      color: inherit;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      animation: toastActionIn .18s cubic-bezier(.22, 1, .36, 1) both;
+    }
+
+    @keyframes sortEntry {
+      from { opacity: .45; transform: translateY(7px) scale(.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes toastActionIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .tenant-drawer-backdrop {
@@ -492,6 +642,13 @@
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
       }
+
+      button:not(:disabled):active,
+      #view-admin [aria-label="Key Performance Indicators"] > div:hover,
+      #view-admin [aria-label="System Modules"] button:hover,
+      #view-tenant [aria-label="Tenant Self-Service Options"] button:hover {
+        transform: none !important;
+      }
     }
 
     /* Minimal scrollbar */
@@ -539,7 +696,7 @@
           <!-- LANDING NAV LINKS (Shown when logged out) -->
           <nav id="nav-landing-links" class="hidden md:flex items-center gap-6 mr-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">
             <a href="#platform-overview" class="hover:text-zinc-900 dark:hover:text-white transition-colors">Overview</a>
-            <a href="#stall-directory-preview" class="hover:text-zinc-900 dark:hover:text-white transition-colors">Wings</a>
+            <a href="#market-tools" class="hover:text-zinc-900 dark:hover:text-white transition-colors">For market teams</a>
             <a href="#auth-gateway-card" class="hover:text-zinc-900 dark:hover:text-white transition-colors">Access</a>
           </nav>
 
@@ -572,13 +729,13 @@
             id="theme-toggle"
             onclick="toggleTheme()"
             aria-label="Toggle Light or Dark Mode"
-            class="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-900 focus:outline-none cursor-pointer"
+            class="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-900 focus:outline-none cursor-pointer"
             title="Switch Light / Dark Mode"
           >
-            <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <svg id="icon-sun" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
             </svg>
-            <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
             </svg>
           </button>
@@ -588,88 +745,49 @@
   </header>
 
   <!-- MAIN CONTENT CONTAINER -->
-  <main id="site-main" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+  <main id="site-main" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
 
     <!-- ===================================================================== -->
     <!-- 0. MINIMALIST LANDING & AUTHENTICATION GATEWAY                        -->
     <!-- ===================================================================== -->
     <div id="view-landing" class="animate-fadeIn">
       
-      <section id="platform-overview" class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+      <section id="platform-overview" class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
         
         <!-- LEFT COLUMN: Clean Editorial & Minimal Telemetry (7 cols) -->
-        <div class="lg:col-span-7 space-y-10">
-          <div class="space-y-4">
-            <div class="inline-flex items-center gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              <span>CENTRAL PUBLIC MARKET • 96.8% OCCUPIED</span>
-            </div>
-
-            <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-zinc-900 dark:text-white leading-[1.08]">
-              Modern Market & Stall Management.
+        <div class="lg:col-span-7 space-y-8">
+          <div class="space-y-5">
+            <p class="text-xs font-medium uppercase tracking-[.16em] text-zinc-500 dark:text-zinc-400">
+              Market operations, made simpler
+            </p>
+            <h1 class="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-zinc-900 dark:text-white leading-[1.08]">
+              One clear place to manage your market.
             </h1>
-
             <p class="text-base text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-lg">
-              Streamlined stall leasing, itemized monthly statements, and cashier-verified receipts for market administrators and stallholders.
+              Simple billing and records for stallholders. Clearer day-to-day operations for market teams.
             </p>
           </div>
 
-          <!-- Minimal Borderless 3-Pillar Strip -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-zinc-200/80 dark:border-zinc-800/80">
+          <div id="market-tools" class="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-6 border-t border-zinc-200/80 dark:border-zinc-800/80">
             <div class="space-y-1">
-              <span class="font-mono text-[11px] text-zinc-400">01</span>
-              <h2 class="font-display font-semibold text-sm text-zinc-900 dark:text-white">
-                Automated SOAs
-              </h2>
+              <h2 class="font-display font-semibold text-sm text-zinc-900 dark:text-white">Billing & statements</h2>
               <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                Consolidated monthly rent and sub-meter utility billing.
+                Review rent, utilities, and monthly balances.
               </p>
             </div>
 
             <div class="space-y-1">
-              <span class="font-mono text-[11px] text-zinc-400">02</span>
-              <h2 class="font-display font-semibold text-sm text-zinc-900 dark:text-white">
-                Treasury Audit
-              </h2>
+              <h2 class="font-display font-semibold text-sm text-zinc-900 dark:text-white">Market operations</h2>
               <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                Cashier intake logs and validated deposit reconciliation.
+                Keep collections and records organized.
               </p>
             </div>
 
             <div class="space-y-1">
-              <span class="font-mono text-[11px] text-zinc-400">03</span>
-              <h2 class="font-display font-semibold text-sm text-zinc-900 dark:text-white">
-                Tenant Kiosk
-              </h2>
+              <h2 class="font-display font-semibold text-sm text-zinc-900 dark:text-white">Receipts & reports</h2>
               <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                Balance checks, payment reports, and posted receipt downloads.
+                Access payment history and verified receipts.
               </p>
-            </div>
-          </div>
-
-          <!-- Ultra-Clean Wing Directory Strip -->
-          <div id="stall-directory-preview" class="pt-6 border-t border-zinc-200/80 dark:border-zinc-800/80">
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">WING AVAILABILITY</span>
-              <span class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">9 STALLS OPEN</span>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-              <div>
-                <div class="font-mono text-[11px] text-zinc-400">WING A • WET</div>
-                <div class="font-mono font-semibold text-zinc-900 dark:text-white mt-0.5">38/40 • ₱4,200</div>
-              </div>
-              <div>
-                <div class="font-mono text-[11px] text-zinc-400">WING B • PRODUCE</div>
-                <div class="font-mono font-semibold text-zinc-900 dark:text-white mt-0.5">43/45 • ₱2,800</div>
-              </div>
-              <div>
-                <div class="font-mono text-[11px] text-zinc-400">WING C • DRY</div>
-                <div class="font-mono font-semibold text-zinc-900 dark:text-white mt-0.5">37/40 • ₱3,450</div>
-              </div>
-              <div>
-                <div class="font-mono text-[11px] text-zinc-400">WING D • EATERY</div>
-                <div class="font-mono font-semibold text-zinc-900 dark:text-white mt-0.5">23/25 • ₱5,500</div>
-              </div>
             </div>
           </div>
         </div>
@@ -678,8 +796,7 @@
         <div id="auth-gateway-card" class="lg:col-span-5">
           <div class="rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 overflow-hidden">
             
-            <!-- Underline 3-Tab Switcher -->
-            <div class="grid grid-cols-3 border-b border-zinc-200 dark:border-zinc-800" role="tablist" aria-label="Authentication Mode">
+            <div id="auth-login-tabs" class="grid grid-cols-2 border-b border-zinc-200 dark:border-zinc-800" role="tablist" aria-label="Sign in type">
               <button 
                 id="tab-auth-tenant"
                 onclick="switchAuthTab('tenant')"
@@ -687,16 +804,7 @@
                 aria-selected="true"
                 class="py-3.5 px-2 text-xs font-semibold transition-colors border-b-2 border-zinc-900 dark:border-white text-zinc-900 dark:text-white cursor-pointer"
               >
-                Tenant Login
-              </button>
-              <button 
-                id="tab-auth-register"
-                onclick="switchAuthTab('register')"
-                role="tab"
-                aria-selected="false"
-                class="py-3.5 px-2 text-xs font-medium transition-colors border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
-              >
-                Create Account
+                Stallholder
               </button>
               <button 
                 id="tab-auth-admin"
@@ -705,7 +813,7 @@
                 aria-selected="false"
                 class="py-3.5 px-2 text-xs font-medium transition-colors border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
               >
-                Admin Login
+                Business
               </button>
             </div>
 
@@ -715,7 +823,7 @@
             <form id="panel-auth-tenant" onsubmit="handleTenantLogin(event)" class="p-6 sm:p-8 space-y-5">
               <div>
                 <h2 class="font-display text-lg font-bold text-zinc-900 dark:text-white">
-                  Stallholder Sign In
+                  Stallholder sign in
                 </h2>
                 <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                   Access your stall balance, statements, and receipts.
@@ -764,13 +872,17 @@
               </div>
 
               <div class="pt-1 space-y-2.5">
-                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-sm font-medium hover:opacity-90 cursor-pointer">
-                  Sign In
+                <button type="submit" class="magnetic-button expand-button w-full py-2.5 px-4 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-sm font-medium hover:opacity-90 cursor-pointer">
+                  Sign In<span class="expand-button-arrow" aria-hidden="true">→</span>
                 </button>
 
                 <button type="button" onclick="demoTenantLogin()" class="w-full py-2 px-4 rounded-xl text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white text-xs font-mono cursor-pointer">
                   Demo: Stall B-14 →
                 </button>
+                <p class="pt-2 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                  Don’t have an account?
+                  <button type="button" onclick="switchAuthTab('register')" class="magnetic-button expand-button font-semibold text-zinc-900 dark:text-white hover:underline cursor-pointer">Create one<span class="expand-button-arrow" aria-hidden="true">→</span></button>
+                </p>
               </div>
             </form>
 
@@ -780,10 +892,10 @@
             <form id="panel-auth-register" onsubmit="handleTenantRegister(event)" class="hidden p-6 sm:p-8 space-y-4">
               <div>
                 <h2 class="font-display text-lg font-bold text-zinc-900 dark:text-white">
-                  Create Tenant Account
+                  Create a tenant profile
                 </h2>
                 <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-                  Register your stallholder profile for digital billing.
+                  Choose an available stall, sidewalk, or floor space.
                 </p>
               </div>
 
@@ -844,20 +956,25 @@
                   </div>
                 </div>
 
-                <div>
-                  <label for="reg-stall" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
-                    Stall Assignment
-                  </label>
-                  <select 
-                    id="reg-stall"
-                    class="w-full px-3 py-2 rounded-xl font-mono text-xs bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:border-zinc-900 dark:focus:border-white cursor-pointer"
-                  >
-                    <option value="C-04|DRY GOODS SECTION (AISLE 3)|3450">C-04 — Dry Goods (₱3,450/mo)</option>
-                    <option value="A-09|WET & SEAFOOD SECTION (AISLE 1)|4200">A-09 — Wet & Seafood (₱4,200/mo)</option>
-                    <option value="B-19|PRODUCE & VEGETABLES (AISLE 2)|2800">B-19 — Produce (₱2,800/mo)</option>
-                    <option value="D-08|PERIMETER EATERY KIOSK|5500">D-08 — Eatery Kiosk (₱5,500/mo)</option>
-                  </select>
+                <div class="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label for="reg-space-type" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+                      Space type
+                    </label>
+                    <select id="reg-space-type" onchange="populateRegistrationSpaces()" class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:border-zinc-900 dark:focus:border-white cursor-pointer">
+                      <option value="Stall">Stall</option>
+                      <option value="Sidewalk">Sidewalk space</option>
+                      <option value="Floor">Floor space</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="reg-stall" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+                      Available location
+                    </label>
+                    <select id="reg-stall" required onchange="syncRegistrationSpaceInfo()" class="w-full px-3 py-2 rounded-xl font-mono text-xs bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:border-zinc-900 dark:focus:border-white cursor-pointer"></select>
+                  </div>
                 </div>
+                <p id="reg-space-info" class="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400" aria-live="polite"></p>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
@@ -893,9 +1010,13 @@
                 </p>
               </div>
 
-              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-sm font-medium hover:opacity-90 cursor-pointer">
-                Create Account
+              <button type="submit" class="magnetic-button expand-button w-full py-2.5 px-4 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-sm font-medium hover:opacity-90 cursor-pointer">
+                Create account<span class="expand-button-arrow" aria-hidden="true">→</span>
               </button>
+              <p class="text-center text-xs text-zinc-500 dark:text-zinc-400">
+                Already have an account?
+                <button type="button" onclick="switchAuthTab('tenant')" class="font-semibold text-zinc-900 dark:text-white hover:underline cursor-pointer">Sign in</button>
+              </p>
             </form>
 
             <!-- ============================================================= -->
@@ -904,17 +1025,17 @@
             <form id="panel-auth-admin" onsubmit="handleAdminLogin(event)" class="hidden p-6 sm:p-8 space-y-5">
               <div>
                 <h2 class="font-display text-lg font-bold text-zinc-900 dark:text-white">
-                  Admin Console
+                  Business sign in
                 </h2>
                 <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-                  Authorized market administration and treasury access.
+                  For market administrators, cashiers, and finance teams.
                 </p>
               </div>
 
               <div class="space-y-4">
                 <div>
                   <label for="admin-login-email" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                    Admin Email
+                    Business email
                   </label>
                   <input 
                     type="text" 
@@ -964,8 +1085,8 @@
               </div>
 
               <div class="pt-1 space-y-2.5">
-                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-sm font-medium hover:opacity-90 cursor-pointer">
-                  Sign In as Admin
+                <button type="submit" class="magnetic-button expand-button w-full py-2.5 px-4 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-sm font-medium hover:opacity-90 cursor-pointer">
+                  Sign In to business workspace<span class="expand-button-arrow" aria-hidden="true">→</span>
                 </button>
 
                 <button type="button" onclick="demoAdminLogin()" class="w-full py-2 px-4 rounded-xl text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white text-xs font-mono cursor-pointer">
@@ -1210,6 +1331,14 @@
         </button>
       </div>
 
+      <div class="border-b border-zinc-200/80 dark:border-zinc-800/80">
+        <div class="flex gap-6" role="tablist" aria-label="Tenant workspace">
+          <button id="tenant-tab-overview" type="button" role="tab" aria-selected="true" aria-controls="tenant-panel-overview" onclick="switchTenantTab('overview')" class="border-b-2 border-zinc-900 px-1 py-3 text-xs font-semibold text-zinc-900 dark:border-white dark:text-white">Overview</button>
+          <button id="tenant-tab-spaces" type="button" role="tab" aria-selected="false" aria-controls="tenant-panel-spaces" onclick="switchTenantTab('spaces')" class="border-b-2 border-transparent px-1 py-3 text-xs font-medium text-zinc-500 dark:text-zinc-400">Available spaces</button>
+        </div>
+      </div>
+
+      <div id="tenant-panel-overview" role="tabpanel" aria-labelledby="tenant-tab-overview" class="space-y-10">
       <!-- Minimal Balance Hero Card -->
       <section aria-label="Current Account Balance" class="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 sm:p-8">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -1229,7 +1358,7 @@
             </div>
 
             <div id="tenant-itemized-bar" class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400 pt-1">
-              <span>Rent: <strong id="tenant-base-rent" class="font-mono font-medium text-zinc-800 dark:text-zinc-200">₱2,800.00</strong></span>
+              <span><span id="tenant-rent-label">Rent</span>: <strong id="tenant-base-rent" class="font-mono font-medium text-zinc-800 dark:text-zinc-200">₱2,800.00</strong></span>
               <span>Electric: <strong id="tenant-elec-fee" class="font-mono font-medium text-zinc-800 dark:text-zinc-200">₱470.00</strong></span>
               <span>Water: <strong id="tenant-water-fee" class="font-mono font-medium text-zinc-800 dark:text-zinc-200">₱180.00</strong></span>
             </div>
@@ -1269,9 +1398,9 @@
             <div class="text-xs text-zinc-500 mt-1">Download PDF ORs</div>
           </button>
 
-          <button onclick="openQuickModal('Lease & Stall Specifications', 'Floor Area: 6.0 sqm • Monthly Base Rate: ₱2,800.00 • Security Deposit: ₱5,600.00 • Sub-Meter ID: MTR-B14-882.', 'lease_info')" class="text-left p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 hover:border-zinc-400 dark:hover:border-zinc-600 cursor-pointer">
-            <div class="font-display font-semibold text-sm text-zinc-900 dark:text-white">Lease Details</div>
-            <div class="text-xs text-zinc-500 mt-1">Contract & deposit</div>
+          <button onclick="openTenantSpaceDetails()" class="text-left p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 hover:border-zinc-400 dark:hover:border-zinc-600 cursor-pointer">
+            <div class="font-display font-semibold text-sm text-zinc-900 dark:text-white">Space & profile</div>
+            <div class="text-xs text-zinc-500 mt-1">Lease and utility details</div>
           </button>
 
           <button onclick="openQuickModal('Maintenance Ticket', 'Report electrical, plumbing, or structural concerns directly to Market Engineering.', 'ticket')" class="text-left p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 hover:border-zinc-400 dark:hover:border-zinc-600 cursor-pointer">
@@ -1307,6 +1436,53 @@
           </table>
         </div>
       </section>
+      </div>
+
+      <div id="tenant-panel-spaces" role="tabpanel" aria-labelledby="tenant-tab-spaces" class="hidden space-y-6">
+        <section class="space-y-4">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 class="font-display text-lg font-semibold text-zinc-900 dark:text-white">Find a market space</h2>
+              <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Open a listing to review the lease and send a request. Requests need market approval before a space is reserved or billed.</p>
+            </div>
+            <span id="tenant-available-space-count" class="text-[11px] font-mono text-zinc-400" aria-live="polite"></span>
+          </div>
+          <div class="flex flex-col gap-2 sm:flex-row">
+            <label class="sr-only" for="tenant-space-search">Search available spaces</label>
+            <input id="tenant-space-search" type="search" oninput="updateTenantSpaceSearch(this.value)" placeholder="Search number or market area" class="min-w-0 flex-1 rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm dark:border-zinc-800 dark:bg-zinc-950">
+            <label class="sr-only" for="tenant-space-type-filter">Filter by space type</label>
+            <select id="tenant-space-type-filter" onchange="updateTenantSpaceTypeFilter(this.value)" class="rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm dark:border-zinc-800 dark:bg-zinc-950">
+              <option value="all">All space types</option>
+              <option value="Stall">Stalls</option>
+              <option value="Sidewalk">Sidewalk spaces</option>
+              <option value="Floor">Floor spaces</option>
+            </select>
+            <label class="sr-only" for="tenant-space-sort">Sort available spaces</label>
+            <select id="tenant-space-sort" onchange="updateTenantSpaceSort(this.value)" class="rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm dark:border-zinc-800 dark:bg-zinc-950">
+              <option value="market">Market order</option>
+              <option value="number">Space number</option>
+              <option value="rate-asc">Rate: low to high</option>
+              <option value="rate-desc">Rate: high to low</option>
+            </select>
+          </div>
+          <div id="tenant-available-spaces" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"></div>
+          <div class="flex items-center justify-between gap-3 text-xs text-zinc-500">
+            <span id="tenant-space-page-summary" aria-live="polite"></span>
+            <div class="flex items-center gap-2">
+              <button id="tenant-space-previous" type="button" onclick="changeTenantSpacePage(-1)" class="btn2 px-2.5 py-1.5 text-xs">Previous</button>
+              <span id="tenant-space-page-indicator" class="min-w-12 text-center font-mono"></span>
+              <button id="tenant-space-next" type="button" onclick="changeTenantSpacePage(1)" class="btn2 px-2.5 py-1.5 text-xs">Next</button>
+            </div>
+          </div>
+        </section>
+        <section class="space-y-3">
+          <div>
+            <h2 class="font-display text-sm font-semibold text-zinc-900 dark:text-white">Your space requests</h2>
+            <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">A request does not change your current lease until approved.</p>
+          </div>
+          <div id="tenant-space-requests" class="space-y-2"></div>
+        </section>
+      </div>
 
     </div>
 
@@ -1385,10 +1561,11 @@
   </aside>
 
   <!-- TOAST NOTIFICATION (Replaces alert) -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
     <div class="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-lg border border-zinc-800 dark:border-zinc-200 text-xs font-medium">
       <span class="w-2 h-2 rounded-full bg-emerald-400 dark:bg-emerald-600"></span>
       <span id="toast-message">Action completed successfully.</span>
+      <button id="toast-undo-button" type="button" class="hidden" aria-label="Undo the last display order change">Undo</button>
     </div>
   </div>
 
@@ -1408,10 +1585,24 @@
     let stallLeaseFilter = 'all';
     let stallDirectoryPage = 1;
     let stallDirectoryPageSize = 10;
+    let tenantSpaceTypeFilter = 'all';
+    let tenantSpaceSearch = '';
+    let tenantSpaceSort = 'market';
+    let tenantSpacePage = 1;
+    let tenantTabState = 'overview';
+    let paymentInvoiceId = null;
+    let marketSpaceDragId = null;
+    let marketSpaceUndoOrder = null;
+    let toastActionTimeout = null;
+    const counterAnimationFrames = new WeakMap();
+    const tenantSpaceRequests = [];
 
     let activeTenant = {
       stall: 'B-14',
+      spaceType: 'Stall',
       section: 'WET & DRY GOODS',
+      leaseModel: 'Monthly',
+      utilityBilling: 'metered_or_manual',
       name: 'Nena Santos',
       storeName: "Aling Nena's Sari-Sari",
       mobile: '0917-555-0102',
@@ -1422,7 +1613,8 @@
       waterFee: 180.00,
       amountDue: 3450.00,
       amountPaid: 0,
-      isPaid: false
+      isPaid: false,
+      ratePending: false
     };
 
     const adminCollections = [
@@ -1440,6 +1632,7 @@
       { period: 'October 2026', invoice: 'INV-2026-1014', amount: 3410.00, status: 'Paid', receipt: 'OR-2026-7904' },
       { period: 'September 2026', invoice: 'INV-2026-0914', amount: 3280.00, status: 'Paid', receipt: 'OR-2026-7318' }
     ];
+    const demoTenantInvoiceHistory = tenantInvoices.map(invoice => ({ ...invoice }));
 
     const adminStatements = [
       { stall: 'A-02', tenant: 'Mang Tomas Seafood & Fish', period: '2026-12', rent: 4200, electricity: 470, water: 180, amount: 4850, paid: 4850, status: 'Paid', due: 'Dec 15, 2026', method: 'Cash (OR-8941)' },
@@ -1463,8 +1656,11 @@
       { id: 'STL-0010', number: 'D-08', section: 'PERIMETER EATERY KIOSK', commerce: 'Food', leaseModel: 'Monthly', rate: 5500, status: 'Available' },
       { id: 'STL-0011', number: 'D-10', section: 'PERIMETER EATERY KIOSK', commerce: 'Food', leaseModel: 'Monthly', rate: 5500, status: 'Reserved' },
       { id: 'STL-0012', number: 'C-14', section: 'DRY GOODS SECTION (AISLE 3)', commerce: 'Non-food', leaseModel: 'Monthly', rate: 3450, status: 'Under Maintenance' },
-      { id: 'STL-0013', number: 'D-18', section: 'PERIMETER EATERY KIOSK', commerce: 'Food', leaseModel: 'Monthly', rate: 5500, status: 'Inactive' }
+      { id: 'STL-0013', number: 'D-18', section: 'PERIMETER EATERY KIOSK', commerce: 'Food', leaseModel: 'Monthly', rate: 5500, status: 'Inactive' },
+      { id: 'STL-0014', number: 'SW-01', spaceType: 'Sidewalk', section: 'SIDEWALK VENDING AREA', commerce: 'Food', leaseModel: 'Daily', rate: null, utilityBilling: 'metered_or_manual', status: 'Available' },
+      { id: 'STL-0015', number: 'FL-01', spaceType: 'Floor', section: 'INDOOR FLOOR VENDING AREA', commerce: 'Non-food', leaseModel: 'Daily', rate: null, utilityBilling: 'metered_or_manual', status: 'Available' }
     ];
+    let marketSpaceDisplayOrder = stallInventory.map(space => space.id);
 
     const demoTenantContacts = [
       { name: 'Tomas Reyes', mobile: '0917-555-0101' },
@@ -1537,7 +1733,7 @@
     const adminPages = [
       { id: 'dashboard', label: 'Dashboard', icon: 'DB', group: 'Workspace' },
       { id: 'tenants', label: 'Tenants', icon: 'TN', group: 'Market operations' },
-      { id: 'stalls', label: 'Stalls', icon: 'SL', group: 'Market operations' },
+      { id: 'stalls', label: 'Market spaces', icon: 'SP', group: 'Market operations' },
       { id: 'leases', label: 'Leases', icon: 'LS', group: 'Market operations' },
       { id: 'meters', label: 'Meter readings', icon: 'MR', group: 'Market operations' },
       { id: 'billing', label: 'Billing', icon: 'BL', group: 'Billing & receivables' },
@@ -1622,6 +1818,7 @@
       return new Date(year, month - 1, 1).toLocaleDateString('en-PH', { month: 'long', year: 'numeric' });
     };
     const adminStatementId = statement => `INV-${statement.period}-${statement.stall}`;
+    const adminStatementPeriodLabel = statement => statement.leaseModel === 'Daily' ? 'Daily collection' : adminPeriodLabel(statement.period);
     const adminStatusBadge = status => {
       const colors = {
         Paid: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400',
@@ -2476,9 +2673,18 @@
         showToast('This page is restricted for your current demo role.');
         return;
       }
+      const previousIndex = adminPages.findIndex(item => item.id === currentAdminPage);
       currentAdminPage = page;
       renderAdminSidebar();
       renderAdminWorkspace();
+      const nextIndex = adminPages.findIndex(item => item.id === page);
+      if (previousIndex !== nextIndex) {
+        const direction = nextIndex > previousIndex ? 14 : -14;
+        animateElement(document.getElementById('admin-workspace-content'), [
+          { opacity: 0, transform: `translateX(${direction}px)` },
+          { opacity: 1, transform: 'translateX(0)' }
+        ], 260);
+      }
     }
 
     function searchAdminDashboard(event, query) {
@@ -2853,7 +3059,7 @@
     function tenantStatementsFor(profile) {
       if (!profile.stall) return [];
       const currentStatements = adminStatements
-        .filter(statement => statement.stall === profile.stall)
+        .filter(statement => statement.stall === profile.stall || statement.tenantId === profile.id)
         .map(statement => ({ ...statement, invoiceNumber: adminStatementId(statement), itemized: true }));
       const currentPeriods = new Set(currentStatements.map(statement => statement.period));
       const previousInvoices = (profile.invoiceHistory || []).flatMap(invoice => {
@@ -2924,20 +3130,25 @@
         return;
       }
       const balance = Math.max(0, Number(statement.amount) - Number(statement.paid));
+      const spaceType = profile.spaceType || 'Stall';
+      const leaseLabel = spaceType === 'Stall' ? 'Monthly stall rent' : `${profile.leaseModel || 'Daily'} space fee`;
+      const utilityLines = [
+        statement.electricity > 0 ? `<div class="flex justify-between border-b border-zinc-100 py-2 dark:border-zinc-800"><span class="text-zinc-500">Electricity</span><span class="font-mono">${adminMoney(statement.electricity)}</span></div>` : '',
+        statement.water > 0 ? `<div class="flex justify-between border-b border-zinc-100 py-2 dark:border-zinc-800"><span class="text-zinc-500">Water</span><span class="font-mono">${adminMoney(statement.water)}</span></div>` : ''
+      ].filter(Boolean).join('');
       closeTenantDetailsDrawer();
       openModal({
-        tag: `INVOICE · ${adminEscape(profile.stall || 'NO STALL')}`,
+        tag: `INVOICE · ${adminEscape(profile.stall ? marketSpaceBadge(spaceType, profile.stall) : 'NO SPACE')}`,
         title: statement.invoiceNumber,
         bodyHtml: `
           <div class="flex flex-wrap items-start justify-between gap-3 rounded-xl bg-zinc-50 p-4 dark:bg-zinc-950">
-            <div><p class="font-medium text-zinc-900 dark:text-zinc-100">${adminEscape(profile.name)}</p><p class="mt-1 text-xs text-zinc-500">${adminEscape(adminPeriodLabel(statement.period))} · Stall ${adminEscape(profile.stall || 'Unassigned')}</p></div>
+            <div><p class="font-medium text-zinc-900 dark:text-zinc-100">${adminEscape(profile.name)}</p><p class="mt-1 text-xs text-zinc-500">${adminEscape(adminStatementPeriodLabel(statement))} · ${adminEscape(marketSpaceBadge(spaceType, profile.stall || 'Unassigned'))}</p></div>
             ${adminStatusBadge(statement.status)}
           </div>
           <div class="space-y-2 text-xs">
             ${statement.itemized ? `
-              <div class="flex justify-between border-b border-zinc-100 py-2 dark:border-zinc-800"><span class="text-zinc-500">Monthly stall rent</span><span class="font-mono">${adminMoney(statement.rent)}</span></div>
-              <div class="flex justify-between border-b border-zinc-100 py-2 dark:border-zinc-800"><span class="text-zinc-500">Electricity</span><span class="font-mono">${adminMoney(statement.electricity)}</span></div>
-              <div class="flex justify-between border-b border-zinc-100 py-2 dark:border-zinc-800"><span class="text-zinc-500">Water</span><span class="font-mono">${adminMoney(statement.water)}</span></div>
+              <div class="flex justify-between border-b border-zinc-100 py-2 dark:border-zinc-800"><span class="text-zinc-500">${adminEscape(leaseLabel)}</span><span class="font-mono">${adminMoney(statement.rent)}</span></div>
+              ${utilityLines || (spaceType === 'Stall' ? `<div class="flex justify-between border-b border-zinc-100 py-2 dark:border-zinc-800"><span class="text-zinc-500">Electricity</span><span class="font-mono">${adminMoney(statement.electricity)}</span></div><div class="flex justify-between border-b border-zinc-100 py-2 dark:border-zinc-800"><span class="text-zinc-500">Water</span><span class="font-mono">${adminMoney(statement.water)}</span></div>` : '<p class="py-2 text-[11px] text-zinc-500">Utilities are added when metered or entered by the market team.</p>')}
             ` : `<div class="flex justify-between border-b border-zinc-100 py-2 dark:border-zinc-800"><span class="text-zinc-500">Recorded invoice amount</span><span class="font-mono">${adminMoney(statement.amount)}</span></div>`}
             <div class="flex justify-between border-b border-zinc-100 py-2 font-semibold dark:border-zinc-800"><span>Total statement</span><span class="font-mono">${adminMoney(statement.amount)}</span></div>
             <div class="flex justify-between py-2"><span class="text-zinc-500">Payments recorded</span><span class="font-mono">${adminMoney(statement.paid)}</span></div>
@@ -3344,6 +3555,10 @@
         </div>`).join('');
       const monthlyRent = latest?.itemized ? adminMoney(latest.rent) : 'Not recorded';
       const deposit = latest?.itemized && profile.leaseId ? adminMoney(Number(latest.rent) * 2) : 'Not recorded';
+      const profileSpace = stallInventory.find(space => space.number === profile.stall);
+      const profileRate = profile.ratePending
+        ? 'Rate set by market'
+        : profileSpace ? marketSpaceRateText(profileSpace) : monthlyRent;
       const contactDetails = [
         profile.mobile ? `Mobile ${profile.mobile}` : '',
         profile.email ? `Email ${profile.email}` : ''
@@ -3368,10 +3583,12 @@
             <div class="flex items-center justify-between gap-3 px-4 py-3"><span class="shrink-0 text-zinc-500">Mobile number</span><span class="min-w-0 break-all text-right font-mono">${adminEscape(profile.mobile || 'Not recorded')}</span></div>
             <div class="flex items-center justify-between gap-3 px-4 py-3"><span class="shrink-0 text-zinc-500">Email address</span><span class="min-w-0 break-all text-right">${adminEscape(profile.email || 'Not recorded')}</span></div>
             <div class="flex items-center justify-between gap-3 px-4 py-3"><span class="text-zinc-500">Account ID</span><span class="font-mono">${adminEscape(profile.id)}</span></div>
-            <div class="flex items-center justify-between gap-3 px-4 py-3"><span class="text-zinc-500">Assigned stall</span><span class="text-right font-medium">${adminEscape(profile.stall ? `${profile.stall} · ${profile.section || 'Market'}` : 'No stall assigned')}</span></div>
+            <div class="flex items-center justify-between gap-3 px-4 py-3"><span class="text-zinc-500">Assigned market space</span><span class="text-right font-medium">${adminEscape(profile.stall ? `${marketSpaceBadge(profile.spaceType || 'Stall', profile.stall)} · ${profile.section || 'Market'}` : 'No space assigned')}</span></div>
+            <div class="flex items-center justify-between gap-3 px-4 py-3"><span class="text-zinc-500">Lease rate</span><span class="text-right font-mono">${adminEscape(profileRate)}</span></div>
+            <div class="flex items-center justify-between gap-3 px-4 py-3"><span class="text-zinc-500">Utility billing</span><span class="text-right">${adminEscape(profileSpace ? marketSpaceUtilityText(profileSpace) : 'Not recorded')}</span></div>
             <div class="flex items-center justify-between gap-3 px-4 py-3"><span class="text-zinc-500">Lease record</span><span class="font-mono">${adminEscape(profile.leaseId || 'Not assigned')}</span></div>
             <div class="flex items-center justify-between gap-3 px-4 py-3"><span class="text-zinc-500">Lease status</span><span>${adminStatusBadge(profile.leaseStatus || 'No lease')}</span></div>
-            <div class="flex items-center justify-between gap-3 px-4 py-3"><span class="text-zinc-500">Monthly base rent</span><span class="font-mono">${monthlyRent}</span></div>
+            <div class="flex items-center justify-between gap-3 px-4 py-3"><span class="text-zinc-500">${profile.spaceType === 'Stall' || !profile.spaceType ? 'Monthly base rent' : `${profile.leaseModel || 'Daily'} base fee`}</span><span class="font-mono">${monthlyRent}</span></div>
             <div class="flex items-center justify-between gap-3 px-4 py-3"><span class="text-zinc-500">Security deposit</span><span class="font-mono">${deposit}</span></div>
             <div class="flex items-center justify-between gap-3 px-4 py-3"><span class="text-zinc-500">Lease dates</span><span class="text-right text-zinc-500">Not recorded</span></div>
           </div>
@@ -3432,10 +3649,37 @@
     }
 
     function stallTenantFor(stall) {
+      const approvedRequest = tenantSpaceRequests.find(request => request.spaceId === stall.id && request.status === 'Approved');
+      if (approvedRequest) {
+        return tenantProfiles.find(profile => profile.id === approvedRequest.tenantId) || null;
+      }
       return tenantProfiles.find(profile => profile.stall === stall.number && profile.status !== 'Inactive') || null;
     }
 
+    function marketSpaceType(space) {
+      return space.spaceType || 'Stall';
+    }
+
+    function marketSpaceBadge(type, number) {
+      return `${type === 'Stall' ? 'STALL' : `${String(type || 'Market').toUpperCase()} SPACE`} ${number}`;
+    }
+
+    function marketSpaceUtilityText(space) {
+      if (marketSpaceType(space) === 'Stall') return 'Water and electricity billed separately';
+      if (space.utilityBilling === 'metered') return 'Utilities billed by meter';
+      if (space.utilityBilling === 'manual') return 'Utilities added by market staff';
+      if (space.utilityBilling === 'metered_or_manual') return 'Utilities metered or added by market staff';
+      return 'No utility charges';
+    }
+
+    function marketSpaceRateText(space) {
+      if (space.rate == null || !Number.isFinite(Number(space.rate))) return 'Rate set by market';
+      const period = { Monthly: 'month', Weekly: 'week', Daily: 'day', Annual: 'year' }[space.leaseModel] || 'period';
+      return `${adminMoney(space.rate)} / ${period}`;
+    }
+
     function stallStatusFor(stall, tenant = stallTenantFor(stall)) {
+      if (tenantSpaceRequests.some(request => request.spaceId === stall.id && request.status === 'Approved')) return 'Occupied';
       if (tenant?.leaseStatus === 'Active') return 'Occupied';
       if (tenant?.leaseStatus === 'Pending' || tenant?.status === 'Pending') return 'Reserved';
       return stall.status;
@@ -3447,6 +3691,479 @@
         const account = tenant ? tenantAccountSummary(tenant) : null;
         return { stall, tenant, status: stallStatusFor(stall, tenant), balance: account?.balance || 0 };
       });
+    }
+
+    function prefersReducedMotion() {
+      return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+    }
+
+    function animateElement(element, keyframes, duration = 240) {
+      if (!element || prefersReducedMotion() || typeof element.animate !== 'function') return;
+      element.getAnimations().forEach(animation => animation.cancel());
+      element.animate(keyframes, { duration, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    }
+
+    function animateCounters(root) {
+      if (!root) return;
+      root.querySelectorAll('[data-count-up]').forEach(element => {
+        const original = element.textContent.trim();
+        const match = original.match(/^([₱]?)(-?[\d,]+)(\.\d{1,2})?$/);
+        if (!match) return;
+        const target = Number(`${match[2].replace(/,/g, '')}${match[3] || ''}`);
+        if (!Number.isFinite(target)) return;
+        const prefix = match[1];
+        const decimals = match[3] ? 2 : 0;
+        const format = value => `${prefix}${value.toLocaleString('en-PH', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        })}`;
+        const priorFrame = counterAnimationFrames.get(element);
+        if (priorFrame) cancelAnimationFrame(priorFrame);
+        if (prefersReducedMotion()) {
+          element.textContent = format(target);
+          return;
+        }
+        const startedAt = performance.now();
+        const duration = 620;
+        element.textContent = format(0);
+        const step = now => {
+          if (!element.isConnected) return;
+          const progress = Math.min(1, (now - startedAt) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          element.textContent = format(target * eased);
+          if (progress < 1) counterAnimationFrames.set(element, requestAnimationFrame(step));
+          else counterAnimationFrames.delete(element);
+        };
+        counterAnimationFrames.set(element, requestAnimationFrame(step));
+      });
+    }
+
+    function animateLayoutChange(container, selector, render) {
+      if (!container) {
+        render();
+        return;
+      }
+      const before = new Map(Array.from(container.querySelectorAll(selector), element => [
+        element.dataset.spaceId || element.dataset.marketSpaceId,
+        element.getBoundingClientRect()
+      ]));
+      render();
+      if (prefersReducedMotion()) return;
+      requestAnimationFrame(() => {
+        container.querySelectorAll(selector).forEach(element => {
+          const key = element.dataset.spaceId || element.dataset.marketSpaceId;
+          const previous = before.get(key);
+          if (!previous) return;
+          const current = element.getBoundingClientRect();
+          const x = previous.left - current.left;
+          const y = previous.top - current.top;
+          if (!x && !y) return;
+          animateElement(element, [
+            { transform: `translate(${x}px, ${y}px)` },
+            { transform: 'translate(0, 0)' }
+          ], 280);
+        });
+      });
+    }
+
+    function sortMarketSpaceRecords(records) {
+      const marketPosition = new Map(marketSpaceDisplayOrder.map((id, index) => [id, index]));
+      return records.slice().sort((a, b) => {
+        if (tenantSpaceSort === 'number') return a.stall.number.localeCompare(b.stall.number, undefined, { numeric: true });
+        if (tenantSpaceSort === 'rate-asc' || tenantSpaceSort === 'rate-desc') {
+          const aHasRate = a.stall.rate != null && Number.isFinite(Number(a.stall.rate));
+          const bHasRate = b.stall.rate != null && Number.isFinite(Number(b.stall.rate));
+          if (aHasRate !== bHasRate) return aHasRate ? -1 : 1;
+          if (aHasRate && Number(a.stall.rate) !== Number(b.stall.rate)) {
+            return (Number(a.stall.rate) - Number(b.stall.rate)) * (tenantSpaceSort === 'rate-asc' ? 1 : -1);
+          }
+        }
+        return (marketPosition.get(a.stall.id) ?? Number.MAX_SAFE_INTEGER)
+          - (marketPosition.get(b.stall.id) ?? Number.MAX_SAFE_INTEGER);
+      });
+    }
+
+    function applyMarketSpaceDisplayOrder(nextOrder) {
+      if (!canPerformAdminAction('stalls.manage')) {
+        showToast('Only the Market Administrator can change market-space display order.');
+        return false;
+      }
+      const currentIds = stallInventory.map(space => space.id);
+      const nextIds = [...new Set(nextOrder)].filter(id => currentIds.includes(id));
+      currentIds.forEach(id => {
+        if (!nextIds.includes(id)) nextIds.push(id);
+      });
+      if (nextIds.every((id, index) => id === marketSpaceDisplayOrder[index])) return false;
+      marketSpaceUndoOrder = marketSpaceDisplayOrder.slice();
+      marketSpaceDisplayOrder = nextIds;
+      animateLayoutChange(
+        document.getElementById('stall-directory-rows'),
+        'tr[data-market-space-id]',
+        renderStallDirectoryRows
+      );
+      animateLayoutChange(
+        document.getElementById('tenant-available-spaces'),
+        '[data-space-id]',
+        renderTenantAvailableSpaces
+      );
+      showToast('Market listing order updated.', { label: 'Undo', onAction: undoMarketSpaceDisplayOrder });
+      return true;
+    }
+
+    function moveMarketSpaceBefore(sourceId, targetId) {
+      if (!marketSpaceDisplayOrder.includes(sourceId) || !marketSpaceDisplayOrder.includes(targetId) || sourceId === targetId) return false;
+      const nextOrder = marketSpaceDisplayOrder.slice();
+      nextOrder.splice(nextOrder.indexOf(sourceId), 1);
+      nextOrder.splice(nextOrder.indexOf(targetId), 0, sourceId);
+      return applyMarketSpaceDisplayOrder(nextOrder);
+    }
+
+    function moveMarketSpaceBy(spaceId, direction) {
+      const currentIndex = marketSpaceDisplayOrder.indexOf(spaceId);
+      const targetIndex = currentIndex + direction;
+      if (currentIndex < 0 || targetIndex < 0 || targetIndex >= marketSpaceDisplayOrder.length) {
+        showToast('This space is already at the edge of the display order.');
+        return false;
+      }
+      const nextOrder = marketSpaceDisplayOrder.slice();
+      [nextOrder[currentIndex], nextOrder[targetIndex]] = [nextOrder[targetIndex], nextOrder[currentIndex]];
+      return applyMarketSpaceDisplayOrder(nextOrder);
+    }
+
+    function undoMarketSpaceDisplayOrder() {
+      if (!marketSpaceUndoOrder) return false;
+      const existingIds = new Set(stallInventory.map(space => space.id));
+      const restoredOrder = marketSpaceUndoOrder.filter(id => existingIds.has(id));
+      stallInventory.forEach(space => {
+        if (!restoredOrder.includes(space.id)) restoredOrder.push(space.id);
+      });
+      marketSpaceUndoOrder = null;
+      marketSpaceDisplayOrder = restoredOrder;
+      animateLayoutChange(
+        document.getElementById('stall-directory-rows'),
+        'tr[data-market-space-id]',
+        renderStallDirectoryRows
+      );
+      animateLayoutChange(
+        document.getElementById('tenant-available-spaces'),
+        '[data-space-id]',
+        renderTenantAvailableSpaces
+      );
+      showToast('Market listing order restored.');
+      return true;
+    }
+
+    function handleMarketSpaceDragStart(event) {
+      if (!canPerformAdminAction('stalls.manage')) return;
+      const row = event.target.closest('tr[data-market-space-id]');
+      if (!row || event.target.closest('button')) return;
+      marketSpaceDragId = row.dataset.marketSpaceId;
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', marketSpaceDragId);
+      row.classList.add('dragging-row');
+    }
+
+    function handleMarketSpaceDragOver(event) {
+      const row = event.target.closest('tr[data-market-space-id]');
+      if (!marketSpaceDragId || !row || row.dataset.marketSpaceId === marketSpaceDragId) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+      document.querySelectorAll('.drag-over-row').forEach(item => item.classList.remove('drag-over-row'));
+      row.classList.add('drag-over-row');
+    }
+
+    function handleMarketSpaceDrop(event) {
+      const row = event.target.closest('tr[data-market-space-id]');
+      if (!marketSpaceDragId || !row) return;
+      event.preventDefault();
+      moveMarketSpaceBefore(marketSpaceDragId, row.dataset.marketSpaceId);
+      finishMarketSpaceDrag();
+    }
+
+    function finishMarketSpaceDrag() {
+      marketSpaceDragId = null;
+      document.querySelectorAll('.dragging-row, .drag-over-row').forEach(row => {
+        row.classList.remove('dragging-row', 'drag-over-row');
+      });
+    }
+
+    function renderTenantAvailableSpaces() {
+      const container = document.getElementById('tenant-available-spaces');
+      const count = document.getElementById('tenant-available-space-count');
+      if (!container || !count) return;
+      const available = sortMarketSpaceRecords(stallDirectoryRecords().filter(record => record.status === 'Available'));
+      const normalizedQuery = tenantSpaceSearch.trim().toLowerCase();
+      const filtered = sortMarketSpaceRecords(available.filter(({ stall }) => {
+        const matchesType = tenantSpaceTypeFilter === 'all' || marketSpaceType(stall) === tenantSpaceTypeFilter;
+        const matchesSearch = !normalizedQuery || `${stall.number} ${stall.section} ${marketSpaceType(stall)}`.toLowerCase().includes(normalizedQuery);
+        return matchesType && matchesSearch;
+      }));
+      const pageSize = 6;
+      const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+      tenantSpacePage = Math.min(tenantSpacePage, pageCount);
+      const pageItems = filtered.slice((tenantSpacePage - 1) * pageSize, tenantSpacePage * pageSize);
+      count.textContent = `${filtered.length} shown · ${available.length} available`;
+      const summary = document.getElementById('tenant-space-page-summary');
+      const indicator = document.getElementById('tenant-space-page-indicator');
+      const previous = document.getElementById('tenant-space-previous');
+      const next = document.getElementById('tenant-space-next');
+      if (summary) summary.textContent = filtered.length ? `Showing ${(tenantSpacePage - 1) * pageSize + 1}–${Math.min(tenantSpacePage * pageSize, filtered.length)} of ${filtered.length}` : 'No matching spaces';
+      if (indicator) indicator.textContent = `${tenantSpacePage} / ${pageCount}`;
+      if (previous) previous.disabled = tenantSpacePage <= 1;
+      if (next) next.disabled = tenantSpacePage >= pageCount;
+      container.innerHTML = pageItems.length
+        ? pageItems.map(({ stall }) => {
+          const type = marketSpaceType(stall);
+          const rate = marketSpaceRateText(stall);
+          const currentRequest = tenantSpaceRequests.find(request => request.tenantId === activeTenant.tenantId && request.spaceId === stall.id && request.status === 'Pending');
+          return `<article data-space-id="${adminEscape(stall.id)}" class="space-listing-card spotlight-card sort-entry card p-4 transition hover:border-zinc-400 hover:shadow-sm">
+            <button type="button" aria-expanded="false" aria-controls="space-details-${adminEscape(stall.id)}" onclick="toggleTenantSpaceCard(this)" class="flex w-full items-start justify-between gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500">
+              <span><span class="block text-[10px] font-medium uppercase tracking-[.14em] text-zinc-400">${adminEscape(type)} · ${adminEscape(stall.leaseModel)}</span><span class="mt-1 block font-display text-sm font-semibold text-zinc-900 dark:text-white">${adminEscape(stall.number)}</span></span>
+              <span class="flex items-center gap-2"><span class="rounded-md ${currentRequest ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'} px-2 py-1 text-[10px] font-medium">${currentRequest ? 'Request pending' : 'Available'}</span><svg class="space-card-chevron h-4 w-4 text-zinc-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <p class="mt-2 text-xs text-zinc-500">${adminEscape(stall.section)}</p>
+            <p class="mt-3 font-mono text-xs font-medium text-zinc-800 dark:text-zinc-200">${adminEscape(rate)}</p>
+            <div id="space-details-${adminEscape(stall.id)}" class="space-card-expansion" aria-hidden="true" inert><div class="space-card-expansion-inner">
+              <div class="mt-3 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+                <p class="text-[10px] leading-relaxed text-zinc-500">${adminEscape(marketSpaceUtilityText(stall))}</p>
+                <button type="button" onclick="openMarketSpaceDetails('${adminEscape(stall.id)}')" class="magnetic-button expand-button btn2 mt-3 text-xs">Review lease & request<span class="expand-button-arrow" aria-hidden="true">→</span></button>
+              </div>
+            </div></div>
+          </article>`;
+        }).join('')
+        : `<p class="card col-span-full p-5 text-sm text-zinc-500">${available.length ? 'No spaces match your search and filters.' : 'There are no spaces currently listed as available.'}</p>`;
+      renderTenantSpaceRequests();
+    }
+
+    function switchTenantTab(tab) {
+      const selectedTab = tab === 'spaces' ? 'spaces' : 'overview';
+      const previousTab = tenantTabState;
+      ['overview', 'spaces'].forEach(name => {
+        const active = name === selectedTab;
+        const tabButton = document.getElementById(`tenant-tab-${name}`);
+        const panel = document.getElementById(`tenant-panel-${name}`);
+        tabButton?.setAttribute('aria-selected', String(active));
+        tabButton?.classList.toggle('border-zinc-900', active);
+        tabButton?.classList.toggle('dark:border-white', active);
+        tabButton?.classList.toggle('text-zinc-900', active);
+        tabButton?.classList.toggle('dark:text-white', active);
+        tabButton?.classList.toggle('font-semibold', active);
+        tabButton?.classList.toggle('border-transparent', !active);
+        tabButton?.classList.toggle('text-zinc-500', !active);
+        tabButton?.classList.toggle('dark:text-zinc-400', !active);
+        tabButton?.classList.toggle('font-medium', !active);
+        panel?.classList.toggle('hidden', !active);
+      });
+      if (previousTab !== selectedTab) {
+        const panel = document.getElementById(`tenant-panel-${selectedTab}`);
+        const direction = selectedTab === 'spaces' ? -12 : 12;
+        animateElement(panel, [
+          { opacity: 0, transform: `translateX(${direction}px)` },
+          { opacity: 1, transform: 'translateX(0)' }
+        ], 240);
+      }
+      tenantTabState = selectedTab;
+      if (selectedTab === 'spaces') renderTenantAvailableSpaces();
+    }
+
+    function updateTenantSpaceSearch(value) {
+      tenantSpaceSearch = value;
+      tenantSpacePage = 1;
+      renderTenantAvailableSpaces();
+    }
+
+    function updateTenantSpaceTypeFilter(value) {
+      tenantSpaceTypeFilter = ['Stall', 'Sidewalk', 'Floor'].includes(value) ? value : 'all';
+      tenantSpacePage = 1;
+      renderTenantAvailableSpaces();
+    }
+
+    function updateTenantSpaceSort(value) {
+      tenantSpaceSort = ['number', 'rate-asc', 'rate-desc'].includes(value) ? value : 'market';
+      tenantSpacePage = 1;
+      const container = document.getElementById('tenant-available-spaces');
+      animateLayoutChange(container, '[data-space-id]', renderTenantAvailableSpaces);
+    }
+
+    function toggleTenantSpaceCard(button) {
+      const card = button.closest('.space-listing-card');
+      const details = document.getElementById(button.getAttribute('aria-controls'));
+      if (!card || !details) return;
+      const expanded = button.getAttribute('aria-expanded') === 'true';
+      button.setAttribute('aria-expanded', String(!expanded));
+      details.setAttribute('aria-hidden', String(expanded));
+      details.inert = expanded;
+      card.classList.toggle('is-expanded', !expanded);
+      const chevron = button.querySelector('.space-card-chevron');
+      chevron?.classList.toggle('rotate-180', !expanded);
+    }
+
+    function changeTenantSpacePage(direction) {
+      tenantSpacePage = Math.max(1, tenantSpacePage + direction);
+      renderTenantAvailableSpaces();
+    }
+
+    function renderTenantSpaceRequests() {
+      const container = document.getElementById('tenant-space-requests');
+      if (!container) return;
+      const requests = tenantSpaceRequests.filter(request => request.tenantId === activeTenant.tenantId);
+      container.innerHTML = requests.length
+        ? requests.map(request => `<article class="card flex flex-wrap items-center justify-between gap-3 p-4">
+            <div><p class="text-sm font-semibold text-zinc-900 dark:text-white">${adminEscape(request.spaceNumber)} · ${adminEscape(request.spaceType)} space</p><p class="mt-1 text-xs text-zinc-500">${adminEscape(request.section)} · Requested ${adminEscape(request.requestedAt)}</p>${request.note ? `<p class="mt-2 text-xs text-zinc-600 dark:text-zinc-300">${adminEscape(request.note)}</p>` : ''}</div>
+            ${adminStatusBadge(request.status)}
+          </article>`).join('')
+        : '<p class="card p-4 text-xs text-zinc-500">You have not requested another market space.</p>';
+    }
+
+    function openMarketSpaceDetails(spaceId) {
+      const space = stallInventory.find(item => item.id === spaceId);
+      if (!space) {
+        showToast('This market space could not be found.');
+        return;
+      }
+      const status = stallStatusFor(space);
+      const existingRequest = tenantSpaceRequests.find(request => request.tenantId === activeTenant.tenantId && request.spaceId === space.id && ['Pending', 'Approved'].includes(request.status));
+      const canRequest = status === 'Available' && !existingRequest;
+      openModal({
+        tag: 'MARKET SPACE',
+        title: `${marketSpaceBadge(marketSpaceType(space), space.number)}`,
+        bodyHtml: `<div class="space-y-4 text-sm">
+          <div class="flex items-center justify-between gap-3"><span class="text-zinc-500">Availability</span>${adminStatusBadge(status)}</div>
+          <div class="flex items-center justify-between gap-3"><span class="text-zinc-500">Market area</span><span class="text-right font-medium">${adminEscape(space.section)}</span></div>
+          <div class="flex items-center justify-between gap-3"><span class="text-zinc-500">Lease model</span><span class="font-medium">${adminEscape(space.leaseModel)}</span></div>
+          <div class="flex items-center justify-between gap-3"><span class="text-zinc-500">Rate</span><span class="font-mono font-medium">${adminEscape(marketSpaceRateText(space))}</span></div>
+          <div class="flex items-center justify-between gap-3"><span class="text-zinc-500">Utilities</span><span class="text-right">${adminEscape(marketSpaceUtilityText(space))}</span></div>
+          ${existingRequest ? `<p class="rounded-lg bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">You already have a ${adminEscape(existingRequest.status.toLowerCase())} request for this space.</p>` : ''}
+          ${canRequest ? '<label class="block text-xs">Message to market team (optional)<textarea id="tenant-space-request-note" maxlength="240" rows="3" class="mt-1.5 w-full rounded-lg border border-zinc-200 bg-transparent px-3 py-2 text-sm dark:border-zinc-700" placeholder="Add a short note"></textarea></label>' : ''}
+          <p class="text-xs text-zinc-500">This is an additional-space request. Your current lease stays unchanged; the space is only reserved and billed after market approval.</p>
+        </div>`,
+        primaryText: canRequest ? 'Request to rent' : null,
+        onPrimary: () => submitTenantSpaceRequest(space.id)
+      });
+    }
+
+    function submitTenantSpaceRequest(spaceId) {
+      const space = stallInventory.find(item => item.id === spaceId);
+      const profile = tenantProfiles.find(item => item.id === activeTenant.tenantId);
+      if (!space || !profile || stallStatusFor(space) !== 'Available') {
+        showToast('This space is no longer available. Refresh the listings and try another.');
+        return false;
+      }
+      if (tenantSpaceRequests.some(request => request.tenantId === profile.id && request.spaceId === space.id && ['Pending', 'Approved'].includes(request.status))) {
+        showToast('You already have an active request for this space.');
+        return false;
+      }
+      const note = document.getElementById('tenant-space-request-note')?.value.trim() || '';
+      tenantSpaceRequests.unshift({
+        id: cashRecordId('SPACE-REQ'),
+        tenantId: profile.id,
+        tenant: profile.storeName || profile.name,
+        spaceId: space.id,
+        spaceNumber: space.number,
+        spaceType: marketSpaceType(space),
+        section: space.section,
+        note,
+        status: 'Pending',
+        requestedAt: cashDateLabel()
+      });
+      recordAuditEvent(`Requested additional space ${space.number} · ${profile.id}`, 'LEASE', profile.name);
+      renderTenantAvailableSpaces();
+      showToast('Request sent. The space will not be reserved until approved.');
+      return true;
+    }
+
+    function reviewTenantSpaceRequest(requestId, decision) {
+      if (!requireAdminAction('lease.manage', 'Only the Market Administrator can review lease requests.')) return false;
+      const request = tenantSpaceRequests.find(item => item.id === requestId && item.status === 'Pending');
+      if (!request) {
+        showToast('This space request is no longer pending review.');
+        return false;
+      }
+      const profile = tenantProfiles.find(item => item.id === request.tenantId);
+      const space = stallInventory.find(item => item.id === request.spaceId);
+      if (!profile || profile.status === 'Inactive' || !space) {
+        showToast('The tenant profile or requested space could not be found.');
+        return false;
+      }
+      if (decision === 'approve') {
+        if (stallStatusFor(space) !== 'Available') {
+          showToast('This space is no longer available. The request remains pending for review.');
+          return false;
+        }
+        if (space.rate == null || !Number.isFinite(Number(space.rate)) || Number(space.rate) < 0) {
+          showToast('Set a lease rate for this space before approving the request.');
+          return false;
+        }
+        const period = activeBillingPeriod();
+        if (isMonthClosed(period)) {
+          showToast(`${adminPeriodLabel(period)} is closed. Reopen the period before approving a new lease.`);
+          return false;
+        }
+        const electricity = Number(space.electricityFee) || 0;
+        const water = Number(space.waterFee) || 0;
+        const amount = Math.round((Number(space.rate) + electricity + water) * 100) / 100;
+        const statement = {
+          stall: space.number,
+          tenant: profile.storeName || profile.name,
+          tenantId: profile.id,
+          spaceType: marketSpaceType(space),
+          period,
+          leaseModel: space.leaseModel,
+          rent: Number(space.rate),
+          electricity,
+          water,
+          amount,
+          paid: 0,
+          status: 'Unpaid',
+          due: space.leaseModel === 'Daily' ? 'Due daily' : `${adminPeriodLabel(period)} 15`,
+          method: 'No payment recorded'
+        };
+        request.status = 'Approved';
+        request.reviewedAt = cashDateLabel();
+        request.reviewedBy = currentAdminRole;
+        request.invoiceId = adminStatementId(statement);
+        profile.additionalSpaces = [...(profile.additionalSpaces || []), { id: space.id, number: space.number, type: marketSpaceType(space), leaseModel: space.leaseModel }];
+        adminStatements.push(statement);
+        recordAuditEvent(`Approved additional space ${space.number} for ${profile.id}`, 'LEASE');
+        showToast(`Request approved. ${space.number} is now occupied and billed.`);
+      } else if (decision === 'decline') {
+        request.status = 'Declined';
+        request.reviewedAt = cashDateLabel();
+        request.reviewedBy = currentAdminRole;
+        recordAuditEvent(`Declined additional space ${request.spaceNumber} for ${request.tenantId}`, 'LEASE');
+        showToast('Request declined. The space remains available.');
+      } else {
+        showToast('Choose approve or decline to review this request.');
+        return false;
+      }
+      renderAdminWorkspace();
+      if (currentView === 'tenant' && activeTenant.tenantId === request.tenantId) syncTenantUI();
+      return true;
+    }
+
+    function populateRegistrationSpaces() {
+      const typeSelect = document.getElementById('reg-space-type');
+      const spaceSelect = document.getElementById('reg-stall');
+      if (!typeSelect || !spaceSelect) return;
+      const selectedType = typeSelect.value;
+      const available = stallDirectoryRecords()
+        .filter(record => record.status === 'Available' && marketSpaceType(record.stall) === selectedType)
+        .map(record => record.stall);
+      spaceSelect.innerHTML = available.length
+        ? available.map(space => `<option value="${adminEscape(space.id)}">${adminEscape(space.number)} — ${adminEscape(space.section)} · ${adminEscape(marketSpaceRateText(space))}</option>`).join('')
+        : '<option value="">No spaces currently available</option>';
+      spaceSelect.disabled = available.length === 0;
+      syncRegistrationSpaceInfo();
+    }
+
+    function syncRegistrationSpaceInfo() {
+      const spaceSelect = document.getElementById('reg-stall');
+      const info = document.getElementById('reg-space-info');
+      if (!spaceSelect || !info) return;
+      const space = stallInventory.find(item => item.id === spaceSelect.value);
+      info.textContent = space
+        ? `${space.leaseModel} lease · ${marketSpaceRateText(space)}. ${marketSpaceUtilityText(space)}.`
+        : 'No spaces of this type are currently available.';
     }
 
     function stallStatusBadge(status) {
@@ -3476,18 +4193,18 @@
       return `
         <div class="space-y-5">
           <section class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-            <button type="button" onclick="setStallStatusFilter('all')" class="admin-metric card p-4 text-left transition hover:border-zinc-400"><p class="text-xs text-zinc-500">Tracked stalls</p><p class="mt-2 font-mono text-2xl font-semibold">${records.length}</p><p class="mt-1 text-[10px] text-zinc-400">Demo inventory records</p></button>
-            <button type="button" onclick="setStallStatusFilter('Occupied')" class="admin-metric card p-4 text-left transition hover:border-zinc-400"><p class="text-xs text-zinc-500">Occupied</p><p class="mt-2 font-mono text-2xl font-semibold">${count('Occupied')}</p><p class="mt-1 text-[10px] text-zinc-400">Active tenant leases</p></button>
-            <button type="button" onclick="setStallStatusFilter('Available')" class="admin-metric card p-4 text-left transition hover:border-zinc-400"><p class="text-xs text-zinc-500">Available</p><p class="mt-2 font-mono text-2xl font-semibold">${count('Available')}</p><p class="mt-1 text-[10px] text-zinc-400">Ready for lease review</p></button>
-            <button type="button" onclick="setStallStatusFilter('Unavailable')" class="admin-metric card p-4 text-left transition hover:border-zinc-400"><p class="text-xs text-zinc-500">Reserved / offline</p><p class="mt-2 font-mono text-2xl font-semibold">${heldCount}</p><p class="mt-1 text-[10px] text-zinc-400">Reserved, maintenance, inactive</p></button>
+            <button type="button" onclick="setStallStatusFilter('all')" class="admin-metric spotlight-card card p-4 text-left transition hover:border-zinc-400"><p class="text-xs text-zinc-500">Tracked spaces</p><p data-count-up class="mt-2 font-mono text-2xl font-semibold">${records.length}</p><p class="mt-1 text-[10px] text-zinc-400">Demo inventory records</p></button>
+            <button type="button" onclick="setStallStatusFilter('Occupied')" class="admin-metric spotlight-card card p-4 text-left transition hover:border-zinc-400"><p class="text-xs text-zinc-500">Occupied</p><p data-count-up class="mt-2 font-mono text-2xl font-semibold">${count('Occupied')}</p><p class="mt-1 text-[10px] text-zinc-400">Active tenant leases</p></button>
+            <button type="button" onclick="setStallStatusFilter('Available')" class="admin-metric spotlight-card card p-4 text-left transition hover:border-zinc-400"><p class="text-xs text-zinc-500">Available</p><p data-count-up class="mt-2 font-mono text-2xl font-semibold">${count('Available')}</p><p class="mt-1 text-[10px] text-zinc-400">Ready for lease review</p></button>
+            <button type="button" onclick="setStallStatusFilter('Unavailable')" class="admin-metric spotlight-card card p-4 text-left transition hover:border-zinc-400"><p class="text-xs text-zinc-500">Reserved / offline</p><p data-count-up class="mt-2 font-mono text-2xl font-semibold">${heldCount}</p><p class="mt-1 text-[10px] text-zinc-400">Reserved, maintenance, inactive</p></button>
           </section>
           <section class="card space-y-4 p-4 sm:p-5">
             <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-              <div><h2 class="font-semibold">Stall directory</h2><p class="mt-1 text-xs text-zinc-500">Search by stall, tenant name, mobile, store, section, or lease ID.</p></div>
+              <div><h2 class="font-semibold">Market space directory</h2><p class="mt-1 text-xs text-zinc-500">Search by space, tenant name, mobile, store, section, or lease ID.${canPerformAdminAction('stalls.manage') ? ' Drag rows or use the arrow controls to change listing order.' : ''}</p></div>
               <div class="flex flex-wrap gap-2">
                 <button type="button" class="btn2 text-xs" onclick="exportStallDirectory()">Export CSV</button>
                 ${canAccessAdminPage('leases') ? '<button type="button" class="btn2 text-xs" onclick="setAdminPage(\'leases\')">Manage leases</button>' : ''}
-                ${canPerformAdminAction('stalls.manage') ? '<button type="button" class="btn text-xs" onclick="openStallEditor()">+ Add stall</button>' : ''}
+                ${canPerformAdminAction('stalls.manage') ? '<button type="button" class="btn text-xs" onclick="openStallEditor()">+ Add market space</button>' : ''}
               </div>
             </div>
             <div class="flex flex-wrap gap-2" aria-label="Filter stalls by status">
@@ -3506,7 +4223,7 @@
             </div>
             <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
               <table class="w-full min-w-[1050px] text-left text-xs">
-                <thead class="bg-zinc-50 text-[10px] uppercase tracking-wide text-zinc-500 dark:bg-zinc-900/70"><tr><th class="px-4 py-3 font-medium">Stall</th><th class="px-4 py-3 font-medium">Section / type</th><th class="px-4 py-3 font-medium">Status</th><th class="px-4 py-3 font-medium">Tenant</th><th class="px-4 py-3 text-right font-medium">Lease / rate</th><th class="px-4 py-3 text-right font-medium">Balance</th><th class="px-4 py-3 text-right font-medium">Action</th></tr></thead>
+                <thead class="bg-zinc-50 text-[10px] uppercase tracking-wide text-zinc-500 dark:bg-zinc-900/70"><tr><th class="px-4 py-3 font-medium">Space</th><th class="px-4 py-3 font-medium">Section / type</th><th class="px-4 py-3 font-medium">Status</th><th class="px-4 py-3 font-medium">Tenant</th><th class="px-4 py-3 text-right font-medium">Lease / rate</th><th class="px-4 py-3 text-right font-medium">Balance</th><th class="px-4 py-3 text-right font-medium">Action</th></tr></thead>
                 <tbody id="stall-directory-rows" class="divide-y divide-zinc-100 dark:divide-zinc-800"></tbody>
               </table>
             </div>
@@ -3515,7 +4232,7 @@
               <div class="flex items-center gap-2"><label for="stall-page-size">Rows</label><select id="stall-page-size" onchange="setStallPageSize(this.value)" class="rounded-md border border-zinc-200 bg-white px-2 py-1.5 dark:border-zinc-800 dark:bg-zinc-950"><option value="5" ${stallDirectoryPageSize === 5 ? 'selected' : ''}>5</option><option value="10" ${stallDirectoryPageSize === 10 ? 'selected' : ''}>10</option><option value="20" ${stallDirectoryPageSize === 20 ? 'selected' : ''}>20</option></select><button type="button" id="stall-page-previous" onclick="changeStallDirectoryPage(-1)" class="btn2 px-2 py-1.5 text-xs">Previous</button><span id="stall-page-indicator" class="min-w-[3rem] text-center font-mono"></span><button type="button" id="stall-page-next" onclick="changeStallDirectoryPage(1)" class="btn2 px-2 py-1.5 text-xs">Next</button></div>
             </div>
           </section>
-          <p class="text-[11px] text-zinc-500">This prototype shows a tracked demo subset, not the market's full 150-stall capacity. Changes are temporary and reset on refresh. Assign tenants through lease review so occupancy stays aligned with approved leases.</p>
+          <p class="text-[11px] text-zinc-500">This prototype shows a tracked demo subset, not the market's full inventory. Daily sidewalk and floor rates are set by the market team. Changes are temporary and reset on refresh.</p>
         </div>
       `;
     }
@@ -3524,7 +4241,7 @@
       const query = stallDirectorySearch.trim().toLowerCase();
       return stallDirectoryRecords().filter(({ stall, tenant, status }) => {
         const queryMatches = !query || [
-          stall.id, stall.number, stall.section, stall.commerce, stall.leaseModel, status,
+          stall.id, stall.number, stall.section, stall.commerce, marketSpaceType(stall), stall.leaseModel, status,
           tenant?.id, tenant?.name, tenant?.storeName, tenant?.mobile, tenant?.leaseId
         ].some(value => String(value || '').toLowerCase().includes(query));
         const statusMatches = stallStatusFilter === 'all'
@@ -3533,6 +4250,10 @@
           && (stallSectionFilter === 'all' || stall.section === stallSectionFilter)
           && (stallCommerceFilter === 'all' || stall.commerce === stallCommerceFilter)
           && (stallLeaseFilter === 'all' || stall.leaseModel === stallLeaseFilter);
+      }).sort((a, b) => {
+        const aIndex = marketSpaceDisplayOrder.indexOf(a.stall.id);
+        const bIndex = marketSpaceDisplayOrder.indexOf(b.stall.id);
+        return (aIndex < 0 ? Number.MAX_SAFE_INTEGER : aIndex) - (bIndex < 0 ? Number.MAX_SAFE_INTEGER : bIndex);
       });
     }
 
@@ -3544,21 +4265,22 @@
       stallDirectoryPage = Math.min(stallDirectoryPage, pageCount);
       const start = (stallDirectoryPage - 1) * stallDirectoryPageSize;
       const pageRecords = records.slice(start, start + stallDirectoryPageSize);
+      const canReorder = canPerformAdminAction('stalls.manage');
       tbody.innerHTML = pageRecords.length ? pageRecords.map(({ stall, tenant, status, balance }) => `
-        <tr class="transition hover:bg-zinc-50/80 dark:hover:bg-zinc-900/40">
+        <tr ${canReorder ? `draggable="true" data-market-space-id="${adminEscape(stall.id)}"` : ''} class="transition hover:bg-zinc-50/80 dark:hover:bg-zinc-900/40">
           <td class="px-4 py-3.5"><span class="font-mono font-semibold">${adminEscape(stall.number)}</span><span class="mt-1 block font-mono text-[10px] text-zinc-400">${adminEscape(stall.id)}</span></td>
-          <td class="px-4 py-3.5"><span class="block max-w-[230px] truncate" title="${adminEscape(stall.section)}">${adminEscape(stall.section)}</span><span class="mt-1 block text-[10px] text-zinc-500">${adminEscape(stall.commerce)}</span></td>
+          <td class="px-4 py-3.5"><span class="block max-w-[230px] truncate" title="${adminEscape(stall.section)}">${adminEscape(stall.section)}</span><span class="mt-1 block text-[10px] text-zinc-500">${adminEscape(marketSpaceType(stall))} · ${adminEscape(stall.commerce)}</span></td>
           <td class="px-4 py-3.5">${stallStatusBadge(status)}</td>
           <td class="px-4 py-3.5">${tenant ? `<button type="button" data-tenant-profile-id="${adminEscape(tenant.id)}" onclick="openTenantDetailsDrawer('${adminEscape(tenant.id)}')" class="text-left font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-2 hover:decoration-current dark:text-white">${adminEscape(tenant.name)}</button><span class="mt-1 block max-w-[210px] truncate text-[10px] text-zinc-500">${adminEscape(tenant.storeName || 'Store name not recorded')}</span><span class="mt-1 block font-mono text-[10px] text-zinc-400">${adminEscape(tenant.mobile || 'Mobile not recorded')}</span>` : '<span class="text-zinc-400">Unassigned</span>'}</td>
-          <td class="px-4 py-3.5 text-right"><span>${adminEscape(stall.leaseModel)}</span><span class="mt-1 block font-mono text-[10px] text-zinc-500">${adminMoney(stall.rate)} / ${{ Monthly: 'mo', Weekly: 'wk', Daily: 'day', Annual: 'yr' }[stall.leaseModel] || 'period'}</span>${tenant?.leaseId ? `<span class="mt-1 block font-mono text-[10px] text-zinc-400">${adminEscape(tenant.leaseId)}</span>` : ''}</td>
+          <td class="px-4 py-3.5 text-right"><span>${adminEscape(stall.leaseModel)}</span><span class="mt-1 block font-mono text-[10px] text-zinc-500">${adminEscape(marketSpaceRateText(stall))}</span>${tenant?.leaseId ? `<span class="mt-1 block font-mono text-[10px] text-zinc-400">${adminEscape(tenant.leaseId)}</span>` : ''}</td>
           <td class="px-4 py-3.5 text-right font-mono">${balance > 0 ? adminMoney(balance) : '<span class="text-zinc-400">—</span>'}</td>
-          <td class="px-4 py-3.5 text-right">${canPerformAdminAction('stalls.manage') ? `<button type="button" onclick="openStallEditor('${adminEscape(stall.id)}')" class="btn2 px-2.5 py-1.5 text-[11px]">Edit</button>` : '<span class="text-[10px] text-zinc-400">View only</span>'}</td>
+          <td class="px-4 py-3.5 text-right">${canReorder ? `<div class="flex items-center justify-end gap-1"><button type="button" aria-label="Move ${adminEscape(stall.number)} up" title="Move up" onclick="moveMarketSpaceBy('${adminEscape(stall.id)}',-1)" class="btn2 h-7 w-7 px-0 text-[11px]">↑</button><button type="button" aria-label="Move ${adminEscape(stall.number)} down" title="Move down" onclick="moveMarketSpaceBy('${adminEscape(stall.id)}',1)" class="btn2 h-7 w-7 px-0 text-[11px]">↓</button><button type="button" onclick="openStallEditor('${adminEscape(stall.id)}')" class="btn2 px-2.5 py-1.5 text-[11px]">Edit</button></div>` : '<span class="text-[10px] text-zinc-400">View only</span>'}</td>
         </tr>
       `).join('') : '<tr><td colspan="7" class="px-5 py-12 text-center"><p class="font-medium text-zinc-700 dark:text-zinc-200">No stalls match these filters</p><p class="mt-1 text-xs text-zinc-500">Try another search or clear a filter.</p></td></tr>';
 
       const first = records.length ? start + 1 : 0;
       const last = Math.min(start + stallDirectoryPageSize, records.length);
-      document.getElementById('stall-directory-summary').textContent = `Showing ${first}–${last} of ${records.length} matching tracked stalls`;
+      document.getElementById('stall-directory-summary').textContent = `Showing ${first}–${last} of ${records.length} matching tracked spaces`;
       document.getElementById('stall-page-indicator').textContent = `${stallDirectoryPage} / ${pageCount}`;
       document.getElementById('stall-page-previous').disabled = stallDirectoryPage <= 1;
       document.getElementById('stall-page-next').disabled = stallDirectoryPage >= pageCount;
@@ -3603,7 +4325,7 @@
 
     function nextStallInventoryId() {
       const latest = stallInventory.reduce((max, stall) => Math.max(max, Number(stall.id.split('-')[1]) || 0), 0);
-      return `STL-${String(latest + 1).padStart(4, '0')}`;
+      return `SPC-${String(latest + 1).padStart(4, '0')}`;
     }
 
     function openStallEditor(stallId = null) {
@@ -3617,26 +4339,31 @@
       const sections = [...new Set(stallInventory.map(item => item.section))].sort();
       const selectedSection = stall?.section || sections[0] || '';
       const status = stall ? stallStatusFor(stall, tenant) : 'Available';
+      const selectedType = marketSpaceType(stall || { spaceType: 'Stall' });
       const sectionOptions = sections.map(section => `<option value="${adminEscape(section)}" ${section === selectedSection ? 'selected' : ''}>${adminEscape(section)}</option>`).join('');
       const statusOptions = ['Available', 'Reserved', 'Under Maintenance', 'Inactive'].map(option => `<option value="${option}" ${option === status ? 'selected' : ''}>${option}</option>`).join('');
       openModal({
-        tag: 'MARKET OPERATIONS · STALLS',
-        title: stall ? `Edit ${stall.number}` : 'Add stall',
+        tag: 'MARKET OPERATIONS · SPACES',
+        title: stall ? `Edit ${stall.number}` : 'Add market space',
         bodyHtml: `
           <div class="space-y-4">
             <div class="grid gap-3 sm:grid-cols-2">
-              <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-300">Stall number<input id="stall-editor-number" required maxlength="12" value="${adminEscape(stall?.number || '')}" ${tenant ? 'disabled' : ''} placeholder="e.g. A-21" class="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 font-mono text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none disabled:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white dark:disabled:bg-zinc-900"></label>
+              <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-300">Space type<select id="space-editor-type" onchange="syncMarketSpaceEditorFields()" ${tenant ? 'disabled' : ''} class="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm dark:border-zinc-800 dark:bg-zinc-950"><option value="Stall" ${selectedType === 'Stall' ? 'selected' : ''}>Stall</option><option value="Sidewalk" ${selectedType === 'Sidewalk' ? 'selected' : ''}>Sidewalk space</option><option value="Floor" ${selectedType === 'Floor' ? 'selected' : ''}>Floor space</option></select></label>
+              <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-300">Space number<input id="stall-editor-number" required maxlength="12" value="${adminEscape(stall?.number || '')}" ${tenant ? 'disabled' : ''} placeholder="e.g. A-21 or SW-01" class="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 font-mono text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none disabled:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white dark:disabled:bg-zinc-900"></label>
               <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-300">Section<select id="stall-editor-section" class="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm dark:border-zinc-800 dark:bg-zinc-950">${sectionOptions}</select></label>
               <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-300">Commerce type<select id="stall-editor-commerce" class="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm dark:border-zinc-800 dark:bg-zinc-950"><option value="Food" ${stall?.commerce !== 'Non-food' ? 'selected' : ''}>Food</option><option value="Non-food" ${stall?.commerce === 'Non-food' ? 'selected' : ''}>Non-food</option></select></label>
-              <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-300">Lease model<select id="stall-editor-lease" class="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm dark:border-zinc-800 dark:bg-zinc-950">${['Monthly', 'Weekly', 'Daily', 'Annual'].map(model => `<option value="${model}" ${model === (stall?.leaseModel || 'Monthly') ? 'selected' : ''}>${model}</option>`).join('')}</select></label>
-              <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-300">Base rate (₱)<input id="stall-editor-rate" type="number" min="0" step="0.01" required value="${adminEscape(stall?.rate ?? '')}" class="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 font-mono text-sm text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"></label>
+              <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-300">Lease model<select id="stall-editor-lease" ${selectedType === 'Stall' ? '' : 'disabled'} class="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm dark:border-zinc-800 dark:bg-zinc-950">${['Monthly', 'Weekly', 'Daily', 'Annual'].map(model => `<option value="${model}" ${model === (stall?.leaseModel || (selectedType === 'Stall' ? 'Monthly' : 'Daily')) ? 'selected' : ''}>${model}</option>`).join('')}</select></label>
+              <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-300">Rate (₱)<input id="stall-editor-rate" type="number" min="0" step="0.01" value="${adminEscape(stall?.rate ?? '')}" placeholder="${selectedType === 'Stall' ? 'Required for stalls' : 'TBD until set'}" class="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 font-mono text-sm text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"></label>
+              <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-300">Utility billing<select id="space-editor-utilities" class="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm dark:border-zinc-800 dark:bg-zinc-950"><option value="metered_or_manual" ${!stall || stall.utilityBilling === 'metered_or_manual' ? 'selected' : ''}>Metered or market-entered</option><option value="metered" ${stall?.utilityBilling === 'metered' ? 'selected' : ''}>Metered</option><option value="manual" ${stall?.utilityBilling === 'manual' ? 'selected' : ''}>Market-entered</option><option value="none" ${stall?.utilityBilling === 'none' ? 'selected' : ''}>No utility charges</option></select></label>
+              <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-300">Electricity charge (₱)<input id="space-editor-electricity" type="number" min="0" step="0.01" value="${adminEscape(stall?.electricityFee ?? '')}" placeholder="Metered or assessed amount" class="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 font-mono text-sm text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"></label>
+              <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-300">Water charge (₱)<input id="space-editor-water" type="number" min="0" step="0.01" value="${adminEscape(stall?.waterFee ?? '')}" placeholder="Metered or assessed amount" class="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 font-mono text-sm text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"></label>
               <div class="text-xs font-medium text-zinc-600 dark:text-zinc-300">Occupancy status${tenant ? `<div class="mt-1.5 flex min-h-10 items-center gap-2">${stallStatusBadge(status)}<span class="text-[10px] font-normal text-zinc-500">Managed by the tenant's approved lease.</span></div>` : `<select id="stall-editor-status" class="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-sm dark:border-zinc-800 dark:bg-zinc-950">${statusOptions}</select>`}</div>
             </div>
-            <p class="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-[11px] leading-relaxed text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/60">${tenant ? 'Change this stall’s occupancy by reviewing the tenant’s lease, not by overriding status here.' : 'Create the stall record first. Assign a tenant through lease review so occupancy stays consistent.'}</p>
-            <p class="text-[10px] text-zinc-400">Changes are stored in this browser session only and reset on refresh.</p>
+            <p class="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-[11px] leading-relaxed text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/60">${tenant ? 'Change this space’s occupancy by reviewing the tenant’s lease, not by overriding status here.' : 'Sidewalk and floor spaces use daily rates. Leave the rate blank until set. Enter utility amounts only when metered or assessed.'}</p>
+              <p class="text-[10px] text-zinc-400">Changes are stored in this browser session only and reset on refresh.</p>
           </div>
         `,
-        primaryText: stall ? 'Save changes' : 'Create stall',
+        primaryText: stall ? 'Save changes' : 'Create space',
         onPrimary: () => saveStallEditor(stallId),
         wide: true
       });
@@ -3652,9 +4379,15 @@
       const number = document.getElementById('stall-editor-number')?.value.trim().toUpperCase() || '';
       const section = document.getElementById('stall-editor-section')?.value || '';
       const commerce = document.getElementById('stall-editor-commerce')?.value || '';
+      const spaceType = document.getElementById('space-editor-type')?.value || '';
       const leaseModel = document.getElementById('stall-editor-lease')?.value || '';
       const rateValue = document.getElementById('stall-editor-rate')?.value.trim() || '';
-      const rate = Number(rateValue);
+      const rate = rateValue === '' ? null : Number(rateValue);
+      const utilityBilling = document.getElementById('space-editor-utilities')?.value || '';
+      const electricityValue = document.getElementById('space-editor-electricity')?.value.trim() || '';
+      const waterValue = document.getElementById('space-editor-water')?.value.trim() || '';
+      const electricityFee = electricityValue === '' ? 0 : Number(electricityValue);
+      const waterFee = waterValue === '' ? 0 : Number(waterValue);
       const tenant = stall ? stallTenantFor(stall) : null;
       const status = tenant ? stallStatusFor(stall, tenant) : document.getElementById('stall-editor-status')?.value;
       if (!/^[A-Z0-9]{1,4}(?:-[A-Z0-9]{1,4})*$/.test(number)) {
@@ -3665,44 +4398,79 @@
         showToast('A stall with that number already exists.');
         return false;
       }
-      if (!section || !['Food', 'Non-food'].includes(commerce) || !['Monthly', 'Weekly', 'Daily', 'Annual'].includes(leaseModel)) {
-        showToast('Choose a valid section, commerce type, and lease model.');
+      if (!section || !['Food', 'Non-food'].includes(commerce) || !['Stall', 'Sidewalk', 'Floor'].includes(spaceType) || !['Monthly', 'Weekly', 'Daily', 'Annual'].includes(leaseModel)) {
+        showToast('Choose a valid space type, section, commerce type, and lease model.');
         return false;
       }
-      if (!rateValue || !Number.isFinite(rate) || rate < 0) {
-        showToast('Enter a valid non-negative base rate.');
+      if (spaceType !== 'Stall' && leaseModel !== 'Daily') {
+        showToast('Sidewalk and floor spaces must use a daily lease model.');
+        return false;
+      }
+      if ((rate == null && spaceType === 'Stall') || (rate != null && (!Number.isFinite(rate) || rate < 0))) {
+        showToast(spaceType === 'Stall' ? 'Enter a valid non-negative stall rate.' : 'Enter a valid non-negative rate or leave it blank until set.');
+        return false;
+      }
+      if (!['metered_or_manual', 'metered', 'manual', 'none'].includes(utilityBilling)) {
+        showToast('Choose a valid utility billing method.');
+        return false;
+      }
+      if (![electricityFee, waterFee].every(value => Number.isFinite(value) && value >= 0)) {
+        showToast('Enter non-negative utility amounts or leave them blank.');
+        return false;
+      }
+      if (utilityBilling === 'none' && (electricityFee > 0 || waterFee > 0)) {
+        showToast('Remove utility amounts when utility billing is set to none.');
         return false;
       }
       if (!tenant && !['Available', 'Reserved', 'Under Maintenance', 'Inactive'].includes(status)) {
         showToast('Choose a valid stall status.');
         return false;
       }
-      const values = { number, section, commerce, leaseModel, rate, status };
+      const values = { number, section, commerce, spaceType, leaseModel, rate, utilityBilling, electricityFee, waterFee, status };
       if (stall) Object.assign(stall, values);
-      else stallInventory.push({ id: nextStallInventoryId(), ...values });
+      else {
+        const newSpace = { id: nextStallInventoryId(), ...values };
+        stallInventory.push(newSpace);
+        marketSpaceDisplayOrder.push(newSpace.id);
+      }
       const action = stall ? 'Updated' : 'Added';
       auditEvents.unshift({
         date: new Date().toLocaleDateString('en-PH', { month: 'short', day: '2-digit', year: 'numeric' }),
         actor: currentAdminRole,
-        activity: `${action} stall ${number}`,
+        activity: `${action} ${spaceType.toLowerCase()} space ${number}`,
         event: stall ? 'STALL_UPDATE' : 'STALL_CREATE'
       });
-      showToast(`${action} stall ${number}.`);
+      showToast(`${action} ${spaceType.toLowerCase()} space ${number}.`);
       renderAdminWorkspace();
       return true;
     }
 
+    function syncMarketSpaceEditorFields() {
+      const type = document.getElementById('space-editor-type')?.value;
+      const lease = document.getElementById('stall-editor-lease');
+      const rate = document.getElementById('stall-editor-rate');
+      if (!lease || !rate) return;
+      if (type !== 'Stall') {
+        lease.value = 'Daily';
+        lease.disabled = true;
+        rate.placeholder = 'TBD until set';
+      } else {
+        lease.disabled = false;
+        rate.placeholder = 'Required for stalls';
+      }
+    }
+
     function exportStallDirectory() {
       const records = filteredStallDirectoryRecords();
-      const columns = ['Stall ID', 'Stall number', 'Section', 'Commerce type', 'Status', 'Tenant name', 'Store name', 'Mobile', 'Lease ID', 'Lease model', 'Base rate', 'Balance'];
+      const columns = ['Space ID', 'Space number', 'Space type', 'Section', 'Commerce type', 'Status', 'Tenant name', 'Store name', 'Mobile', 'Lease ID', 'Lease model', 'Base rate', 'Utility billing', 'Balance'];
       const csvCell = value => {
         let text = String(value ?? '');
         if (/^\s*[=+\-@]/.test(text)) text = `'${text}`;
         return `"${text.replace(/"/g, '""')}"`;
       };
       const lines = [columns, ...records.map(({ stall, tenant, status, balance }) => [
-        stall.id, stall.number, stall.section, stall.commerce, status, tenant?.name || '', tenant?.storeName || '',
-        tenant?.mobile || '', tenant?.leaseId || '', stall.leaseModel, stall.rate, balance
+        stall.id, stall.number, marketSpaceType(stall), stall.section, stall.commerce, status, tenant?.name || '', tenant?.storeName || '',
+        tenant?.mobile || '', tenant?.leaseId || '', stall.leaseModel, stall.rate ?? '', stall.utilityBilling || '', balance
       ])].map(row => row.map(csvCell).join(',')).join('\r\n');
       const url = URL.createObjectURL(new Blob([lines], { type: 'text/csv;charset=utf-8' }));
       const link = document.createElement('a');
@@ -3769,23 +4537,23 @@
           </div>`;
         }).join('');
         const featureCard = (title, amount, detail, icon) => `
-          <div class="admin-metric card flex min-h-32 items-center gap-4 p-5 sm:p-6">
+          <div class="admin-metric spotlight-card card flex min-h-32 items-center gap-4 p-5 sm:p-6">
             <span class="dashboard-feature-icon" aria-hidden="true">${icon}</span>
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-baseline justify-between gap-2">
                 <p class="text-sm text-zinc-500">${title}</p>
-                <p class="font-mono text-xl font-semibold tracking-tight">${adminMoney(amount)}</p>
+                <p data-count-up class="font-mono text-xl font-semibold tracking-tight">${adminMoney(amount)}</p>
               </div>
               <p class="mt-2 border-t border-zinc-100 pt-2 text-xs text-zinc-500 dark:border-zinc-800">${detail}</p>
             </div>
           </div>`;
         const statCard = (title, value, detail, icon) => `
-          <div class="admin-metric card p-4 sm:p-5">
+          <div class="admin-metric spotlight-card card p-4 sm:p-5">
             <div class="flex items-center justify-between gap-2">
               <p class="text-xs text-zinc-500">${title}</p>
               <span class="dashboard-feature-icon dashboard-stat-icon" aria-hidden="true">${icon}</span>
             </div>
-            <p class="mt-3 font-mono text-2xl font-semibold tracking-tight">${value}</p>
+            <p data-count-up class="mt-3 font-mono text-2xl font-semibold tracking-tight">${value}</p>
             <p class="mt-1 text-[11px] text-zinc-500">${detail}</p>
           </div>`;
         const historyRows = adminCollections.map(item => `<tr>
@@ -3803,7 +4571,7 @@
           ['cash-requests', 'Requests'],
           ['closing', 'Month-end close']
         ].filter(([page]) => canAccessAdminPage(page)).map(([page, label]) => `
-          <button type="button" class="btn2 inline-flex min-h-11 w-full items-center justify-center px-3 text-xs" onclick="setAdminPage('${page}')">${label}</button>
+          <button type="button" class="magnetic-button expand-button btn2 inline-flex min-h-11 w-full items-center justify-center px-3 text-xs" onclick="setAdminPage('${page}')">${label}<span class="expand-button-arrow" aria-hidden="true">→</span></button>
         `).join('');
         section = `
           <div class="space-y-4">
@@ -3913,7 +4681,22 @@
         section = renderStallsPage();
       } else if (currentAdminPage === 'leases') {
         const rows = adminStatements.map(item => `<tr><td class="px-5 py-3.5 font-mono text-xs">${adminEscape(item.stall)}</td><td class="px-5 py-3.5">${adminEscape(item.tenant)}</td><td class="px-5 py-3.5">${adminStatusBadge('Active')}</td><td class="px-5 py-3.5 text-right font-mono text-xs">${adminMoney(item.rent)}</td><td class="px-5 py-3.5 text-xs text-zinc-500">2 months rent</td></tr>`);
-        section = `${canPerformAdminAction('lease.manage') ? '<div class="flex justify-end"><button class="btn" onclick="openQuickModal(\'New Stall Lease\',\'Assign a stall, verify the tenant profile, and review the monthly rate before approval.\',\'lease\')">+ New lease</button></div>' : ''}<section class="card overflow-hidden">${adminTable(['Stall','Tenant','Lease status','Monthly rent','Security deposit'], rows)}</section>`;
+        const requestRows = tenantSpaceRequests.map(request => {
+          const actions = request.status === 'Pending' && canPerformAdminAction('lease.manage')
+            ? `<div class="flex justify-end gap-2"><button type="button" class="btn2 text-xs" onclick="reviewTenantSpaceRequest('${adminEscape(request.id)}','decline')">Decline</button><button type="button" class="btn text-xs" onclick="reviewTenantSpaceRequest('${adminEscape(request.id)}','approve')">Approve</button></div>`
+            : adminStatusBadge(request.status);
+          const space = stallInventory.find(item => item.id === request.spaceId);
+          return `<tr>
+            <td class="px-5 py-3.5">${adminEscape(request.tenant)}<div class="mt-1 text-[11px] text-zinc-500">${adminEscape(request.tenantId)}</div></td>
+            <td class="px-5 py-3.5 font-mono text-xs">${adminEscape(request.spaceNumber)}<div class="mt-1 font-sans text-[11px] text-zinc-500">${adminEscape(request.spaceType)} · ${adminEscape(request.section)}</div></td>
+            <td class="px-5 py-3.5 text-xs">${adminEscape(space ? marketSpaceRateText(space) : 'Space no longer listed')}</td>
+            <td class="px-5 py-3.5 text-xs text-zinc-500">${adminEscape(request.requestedAt)}${request.note ? `<div class="mt-1 max-w-xs">${adminEscape(request.note)}</div>` : ''}</td>
+            <td class="px-5 py-3.5 text-right">${actions}</td>
+          </tr>`;
+        });
+        section = `${canPerformAdminAction('lease.manage') ? '<div class="flex justify-end"><button class="btn" onclick="openQuickModal(\'New Stall Lease\',\'Assign a stall, verify the tenant profile, and review the monthly rate before approval.\',\'lease\')">+ New lease</button></div>' : ''}
+          <section class="card overflow-hidden"><div class="border-b border-zinc-200/80 px-5 py-4 dark:border-zinc-800/80"><h2 class="font-semibold">Additional-space requests</h2><p class="mt-1 text-xs text-zinc-500">Pending requests do not reserve inventory. Approval checks availability and the configured rate.</p></div>${adminTable(['Tenant','Requested space','Rate','Request note / date','Review'], requestRows, 'No additional-space requests have been submitted.')}</section>
+          <section class="card overflow-hidden">${adminTable(['Stall','Tenant','Lease status','Monthly rent','Security deposit'], rows)}</section>`;
       } else if (currentAdminPage === 'meters') {
         const rows = [
           ['A-02','MTR-A02-114','61.2 kWh','9.8 m³','Dec 2026'],
@@ -3970,6 +4753,7 @@
       `;
       if (currentAdminPage === 'tenants') updateTenantDirectoryControls();
       if (currentAdminPage === 'stalls') renderStallDirectoryRows();
+      animateCounters(content);
     }
 
     function openAdminStatement(statementId) {
@@ -3979,18 +4763,25 @@
         return;
       }
       const balance = Math.max(0, statement.amount - statement.paid);
+      const profile = tenantProfiles.find(item => item.id === statement.tenantId)
+        || tenantProfiles.find(item => item.stall === statement.stall);
+      const spaceType = profile?.spaceType || marketSpaceType(stallInventory.find(item => item.number === statement.stall) || {});
+      const leaseLabel = spaceType === 'Stall' ? 'Monthly stall rent' : `${profile?.leaseModel || 'Daily'} space fee`;
+      const utilityLines = [
+        statement.electricity > 0 ? `<div class="flex justify-between border-b border-zinc-100 py-2 dark:border-zinc-800"><span class="text-zinc-500">Electricity</span><span class="font-mono">${adminMoney(statement.electricity)}</span></div>` : '',
+        statement.water > 0 ? `<div class="flex justify-between border-b border-zinc-100 py-2 dark:border-zinc-800"><span class="text-zinc-500">Water</span><span class="font-mono">${adminMoney(statement.water)}</span></div>` : ''
+      ].filter(Boolean).join('');
       openModal({
         tag: `STATEMENT OF ACCOUNT · ${statement.stall}`,
         title: adminStatementId(statement),
         bodyHtml: `
           <div class="flex items-start justify-between gap-4 rounded-xl bg-zinc-50 p-4 dark:bg-zinc-950">
-            <div><p class="font-medium text-zinc-900 dark:text-white">${adminEscape(statement.tenant)}</p><p class="mt-1 text-xs text-zinc-500">Stall ${adminEscape(statement.stall)} · ${adminEscape(adminPeriodLabel(statement.period))}</p></div>
+            <div><p class="font-medium text-zinc-900 dark:text-white">${adminEscape(statement.tenant)}</p><p class="mt-1 text-xs text-zinc-500">${adminEscape(marketSpaceBadge(spaceType, statement.stall))} · ${adminEscape(adminStatementPeriodLabel(statement))}</p></div>
             ${adminStatusBadge(statement.status)}
           </div>
           <div class="space-y-2 text-xs">
-            <div class="flex justify-between border-b border-zinc-100 py-2 dark:border-zinc-800"><span class="text-zinc-500">Monthly stall rent</span><span class="font-mono">${adminMoney(statement.rent)}</span></div>
-            <div class="flex justify-between border-b border-zinc-100 py-2 dark:border-zinc-800"><span class="text-zinc-500">Electricity</span><span class="font-mono">${adminMoney(statement.electricity)}</span></div>
-            <div class="flex justify-between border-b border-zinc-100 py-2 dark:border-zinc-800"><span class="text-zinc-500">Water</span><span class="font-mono">${adminMoney(statement.water)}</span></div>
+            <div class="flex justify-between border-b border-zinc-100 py-2 dark:border-zinc-800"><span class="text-zinc-500">${adminEscape(leaseLabel)}</span><span class="font-mono">${adminMoney(statement.rent)}</span></div>
+            ${utilityLines || (spaceType === 'Stall' ? `<div class="flex justify-between border-b border-zinc-100 py-2 dark:border-zinc-800"><span class="text-zinc-500">Electricity</span><span class="font-mono">${adminMoney(statement.electricity)}</span></div><div class="flex justify-between border-b border-zinc-100 py-2 dark:border-zinc-800"><span class="text-zinc-500">Water</span><span class="font-mono">${adminMoney(statement.water)}</span></div>` : '<p class="py-2 text-[11px] text-zinc-500">Utilities are added when metered or entered by the market team.</p>')}
             <div class="flex justify-between border-b border-zinc-100 py-2 font-semibold dark:border-zinc-800"><span>Total statement</span><span class="font-mono">${adminMoney(statement.amount)}</span></div>
             <div class="flex justify-between py-2"><span class="text-zinc-500">Payments recorded</span><span class="font-mono">${adminMoney(statement.paid)}</span></div>
             <div class="flex justify-between rounded-lg bg-zinc-50 p-3 font-semibold dark:bg-zinc-950"><span>Balance due</span><span class="font-mono">${adminMoney(balance)}</span></div>
@@ -4013,7 +4804,7 @@
         return;
       }
       const dueDate = new Date(next.getFullYear(), next.getMonth(), 15).toLocaleDateString('en-PH', { month: 'short', day: '2-digit', year: 'numeric' });
-      adminStatements.push(...adminStatements.filter(statement => statement.period === latest).map(statement => ({
+      adminStatements.push(...adminStatements.filter(statement => statement.period === latest && (statement.leaseModel || 'Monthly') !== 'Daily').map(statement => ({
         ...statement,
         period,
         paid: 0,
@@ -4126,7 +4917,7 @@
         tenantEl.classList.remove('hidden');
         navLanding.classList.add('hidden');
         navAuth.classList.remove('hidden');
-        roleBadgeText.textContent = `STALL ${activeTenant.stall}`;
+        roleBadgeText.textContent = marketSpaceBadge(activeTenant.spaceType, activeTenant.stall);
         switchLabel.textContent = 'Admin View';
         syncTenantUI();
       }
@@ -4147,16 +4938,18 @@
       showToast('Signed out cleanly.');
     }
 
-    // Switch between the 3 Auth Tabs on Landing Page
+    // Switch between stallholder sign-in, business sign-in, and registration.
     function switchAuthTab(tab) {
-      const tabs = ['tenant', 'register', 'admin'];
+      const loginTabs = document.getElementById('auth-login-tabs');
+      const isRegistering = tab === 'register';
       const activeClasses = ['border-zinc-900', 'dark:border-white', 'text-zinc-900', 'dark:text-white', 'font-semibold'];
       const inactiveClasses = ['border-transparent', 'text-zinc-500', 'dark:text-zinc-400', 'hover:text-zinc-900', 'dark:hover:text-white', 'font-medium'];
 
-      tabs.forEach(t => {
+      ['tenant', 'admin'].forEach(t => {
         const btn = document.getElementById(`tab-auth-${t}`);
         const panel = document.getElementById(`panel-auth-${t}`);
-        if (t === tab) {
+        const isActive = !isRegistering && t === tab;
+        if (isActive) {
           btn.classList.add(...activeClasses);
           btn.classList.remove(...inactiveClasses);
           btn.setAttribute('aria-selected', 'true');
@@ -4168,6 +4961,10 @@
           panel.classList.add('hidden');
         }
       });
+
+      loginTabs.classList.toggle('hidden', isRegistering);
+      document.getElementById('panel-auth-register').classList.toggle('hidden', !isRegistering);
+      if (isRegistering) populateRegistrationSpaces();
     }
 
     function togglePasswordVisibility(inputId) {
@@ -4190,13 +4987,17 @@
         }
       }
       setActiveView('tenant');
-      showToast(`Signed in to Stall ${activeTenant.stall}`);
+      showToast(`Signed in to ${marketSpaceBadge(activeTenant.spaceType, activeTenant.stall)}`);
     }
 
     function demoTenantLogin() {
+      tenantInvoices.splice(0, tenantInvoices.length, ...demoTenantInvoiceHistory.map(invoice => ({ ...invoice })));
       activeTenant = {
         stall: 'B-14',
+        spaceType: 'Stall',
         section: 'WET & DRY GOODS',
+        leaseModel: 'Monthly',
+        utilityBilling: 'metered_or_manual',
         name: 'Nena Santos',
         storeName: "Aling Nena's Sari-Sari",
         mobile: '0917-555-0102',
@@ -4228,50 +5029,72 @@
       const fullName = document.getElementById('reg-fullname').value.trim();
       const storeName = document.getElementById('reg-store-name').value.trim();
       const mobile = document.getElementById('reg-mobile').value.trim();
-      const stallVal = document.getElementById('reg-stall').value.split('|');
-      const stallCode = stallVal[0];
-      const sectionName = stallVal[1];
-      const rentAmount = parseFloat(stallVal[2]);
+      const selectedSpaceId = document.getElementById('reg-stall').value;
+      const selectedSpace = stallInventory.find(space => space.id === selectedSpaceId);
+      if (!selectedSpace || stallStatusFor(selectedSpace) !== 'Available') {
+        showToast('Choose a space that is currently available.');
+        populateRegistrationSpaces();
+        return;
+      }
+
+      const stallCode = selectedSpace.number;
+      const sectionName = selectedSpace.section;
+      const rentAmount = selectedSpace.rate == null ? null : Number(selectedSpace.rate);
+      const ratePending = rentAmount == null || !Number.isFinite(rentAmount);
+      const spaceType = marketSpaceType(selectedSpace);
+      const utilityFees = spaceType === 'Stall'
+        ? { electricity: 350, water: 150 }
+        : { electricity: Number(selectedSpace.electricityFee) || 0, water: Number(selectedSpace.waterFee) || 0 };
+      const amountDue = ratePending ? 0 : rentAmount + utilityFees.electricity + utilityFees.water;
+      const spaceLabel = spaceType === 'Stall' ? `Stall ${stallCode}` : `${spaceType} space ${stallCode}`;
 
       activeTenant = {
         stall: stallCode,
+        spaceType,
         section: sectionName,
+        leaseModel: selectedSpace.leaseModel,
+        utilityBilling: selectedSpace.utilityBilling || 'metered_or_manual',
         name: fullName,
         storeName,
         mobile,
         tenantId: `TNT-2026-${Math.floor(1000 + Math.random() * 9000)}`,
-        invoiceId: `INV-2026-12${stallCode.replace('-', '')}`,
-        baseRent: rentAmount,
-        elecFee: 350.00,
-        waterFee: 150.00,
-        amountDue: rentAmount + 500.00,
+        invoiceId: `INV-2026-12-${stallCode}`,
+        baseRent: rentAmount || 0,
+        elecFee: utilityFees.electricity,
+        waterFee: utilityFees.water,
+        amountDue,
         amountPaid: 0,
-        isPaid: false
+        isPaid: false,
+        ratePending
       };
 
-      tenantInvoices[0] = {
-        period: 'December 2026',
-        invoice: activeTenant.invoiceId,
-        amount: activeTenant.amountDue,
-        paid: 0,
-        status: 'Unpaid',
-        receipt: null
-      };
-
-      if (!adminStatements.some(statement => statement.stall === stallCode && statement.period === '2026-12')) {
-        adminStatements.push({
-          stall: stallCode,
-          tenant: storeName || fullName,
-          period: '2026-12',
-          rent: rentAmount,
-          electricity: 350,
-          water: 150,
-          amount: rentAmount + 500,
+      tenantInvoices.splice(0, tenantInvoices.length);
+      if (!ratePending) {
+        tenantInvoices.push({
+          period: activeTenant.leaseModel === 'Daily' ? 'Daily collection' : 'December 2026',
+          invoice: activeTenant.invoiceId,
+          amount: activeTenant.amountDue,
           paid: 0,
           status: 'Unpaid',
-          due: 'Dec 15, 2026',
-          method: 'No payment recorded'
+          receipt: null
         });
+
+        if (!adminStatements.some(statement => statement.stall === stallCode && statement.period === '2026-12')) {
+          adminStatements.push({
+            stall: stallCode,
+            tenant: storeName || fullName,
+            period: '2026-12',
+            leaseModel: selectedSpace.leaseModel,
+            rent: rentAmount,
+            electricity: utilityFees.electricity,
+            water: utilityFees.water,
+            amount: amountDue,
+            paid: 0,
+            status: 'Unpaid',
+            due: selectedSpace.leaseModel === 'Daily' ? 'Due daily' : 'Dec 15, 2026',
+            method: 'No payment recorded'
+          });
+        }
       }
 
       tenantProfiles.unshift({
@@ -4281,25 +5104,33 @@
         mobile,
         email: document.getElementById('reg-email').value.trim(),
         stall: stallCode,
+        spaceType,
         section: sectionName,
         status: 'Pending',
         leaseId: null,
         leaseStatus: 'Pending',
+        leaseModel: selectedSpace.leaseModel,
+        utilityBilling: selectedSpace.utilityBilling || 'metered_or_manual',
+        ratePending,
         invoiceHistory: [],
         createdThisSession: true
       });
 
-      adminCollections.unshift({
-        stall: stallCode,
-        tenant: storeName || fullName,
-        amount: activeTenant.amountDue,
-        method: 'New Lease Onboarding',
-        status: 'Partial',
-        time: 'Just now'
-      });
+      if (!ratePending) {
+        adminCollections.unshift({
+          stall: stallCode,
+          tenant: storeName || fullName,
+          amount: activeTenant.amountDue,
+          method: 'New Lease Onboarding',
+          status: 'Partial',
+          time: 'Just now'
+        });
+      }
 
       setActiveView('tenant');
-      showToast(`Account created for Stall ${stallCode}`);
+      showToast(ratePending
+        ? `Account created for ${spaceLabel}. The market must set the daily rate before billing.`
+        : `Account created for ${spaceLabel}`);
     }
 
     function handleAdminLogin(event) {
@@ -4374,12 +5205,75 @@
     // TENANT PORTAL UI SYNC & BILLING TABLE
     // =========================================================================
     function syncActiveTenantInvoiceState() {
+      if (activeTenant.ratePending) {
+        const space = stallInventory.find(item => item.number === activeTenant.stall);
+        if (space?.rate != null && Number.isFinite(Number(space.rate))) {
+          activeTenant.baseRent = Number(space.rate);
+          activeTenant.elecFee = Number(space.electricityFee) || 0;
+          activeTenant.waterFee = Number(space.waterFee) || 0;
+          activeTenant.amountDue = activeTenant.baseRent + activeTenant.elecFee + activeTenant.waterFee;
+          activeTenant.leaseModel = space.leaseModel;
+          activeTenant.utilityBilling = space.utilityBilling || 'metered_or_manual';
+          activeTenant.ratePending = false;
+          if (!adminStatements.some(item => item.stall === activeTenant.stall && item.period === '2026-12')) {
+            adminStatements.push({
+              stall: activeTenant.stall,
+              tenant: activeTenant.storeName || activeTenant.name,
+              period: '2026-12',
+              leaseModel: space.leaseModel,
+              rent: activeTenant.baseRent,
+              electricity: activeTenant.elecFee,
+              water: activeTenant.waterFee,
+              amount: activeTenant.amountDue,
+              paid: 0,
+              status: 'Unpaid',
+              due: space.leaseModel === 'Daily' ? 'Due daily' : 'Dec 15, 2026',
+              method: 'No payment recorded'
+            });
+          }
+          if (!tenantInvoices.length) {
+            tenantInvoices.push({
+              period: activeTenant.leaseModel === 'Daily' ? 'Daily collection' : 'December 2026',
+              invoice: activeTenant.invoiceId,
+              amount: activeTenant.amountDue,
+              paid: 0,
+              status: 'Unpaid',
+              receipt: null
+            });
+          }
+          const profile = tenantProfiles.find(item => item.id === activeTenant.tenantId);
+          if (profile) {
+            profile.ratePending = false;
+            profile.leaseModel = space.leaseModel;
+            profile.utilityBilling = activeTenant.utilityBilling;
+          }
+        }
+      }
+      if (activeTenant.spaceType !== 'Stall' && !activeTenant.ratePending) {
+        const space = stallInventory.find(item => item.number === activeTenant.stall);
+        const statement = adminStatements.find(item => item.stall === activeTenant.stall && item.period === '2026-12');
+        if (space && statement) {
+          activeTenant.baseRent = Number(space.rate) || 0;
+          activeTenant.elecFee = Number(space.electricityFee) || 0;
+          activeTenant.waterFee = Number(space.waterFee) || 0;
+          activeTenant.utilityBilling = space.utilityBilling || 'metered_or_manual';
+          statement.rent = activeTenant.baseRent;
+          statement.electricity = activeTenant.elecFee;
+          statement.water = activeTenant.waterFee;
+          statement.amount = statement.rent + statement.electricity + statement.water;
+          statement.leaseModel = space.leaseModel;
+          activeTenant.amountDue = statement.amount;
+          const tenantInvoice = tenantInvoices.find(invoice => invoice.invoice === activeTenant.invoiceId);
+          if (tenantInvoice) tenantInvoice.amount = statement.amount;
+        }
+      }
       const statement = adminStatements.find(item => item.stall === activeTenant.stall && item.period === '2026-12');
       if (!statement) return;
       activeTenant.amountDue = statement.amount;
       activeTenant.amountPaid = statement.paid;
       activeTenant.isPaid = statement.paid >= statement.amount;
-      const tenantInvoice = tenantInvoices.find(invoice => invoice.period === adminPeriodLabel(statement.period));
+      const tenantInvoice = tenantInvoices.find(invoice => invoice.invoice === activeTenant.invoiceId)
+        || tenantInvoices.find(invoice => invoice.period === adminPeriodLabel(statement.period));
       if (tenantInvoice) {
         tenantInvoice.amount = statement.amount;
         tenantInvoice.paid = statement.paid;
@@ -4390,27 +5284,43 @@
 
     function syncTenantUI() {
       syncActiveTenantInvoiceState();
-      document.getElementById('tenant-stall-badge').textContent = `STALL ${activeTenant.stall}`;
+      syncTenantAdditionalInvoices();
+      document.getElementById('tenant-stall-badge').textContent = marketSpaceBadge(activeTenant.spaceType, activeTenant.stall);
       document.getElementById('tenant-section-label').textContent = activeTenant.section;
       document.getElementById('tenant-greeting-name').textContent = activeTenant.name;
       document.getElementById('tenant-id-label').textContent = activeTenant.tenantId;
       document.getElementById('tenant-invoice-label').textContent = `BALANCE DUE • ${activeTenant.invoiceId}`;
 
       const balanceDue = Math.max(0, activeTenant.amountDue - (activeTenant.amountPaid || 0));
-      const formattedDue = activeTenant.isPaid
+      const formattedDue = activeTenant.ratePending
+        ? 'Rate pending'
+        : activeTenant.isPaid
         ? '₱0.00'
         : `₱${balanceDue.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`;
 
       document.getElementById('tenant-amount-due').textContent = formattedDue;
-      document.getElementById('tenant-base-rent').textContent = `₱${activeTenant.baseRent.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`;
-      document.getElementById('tenant-elec-fee').textContent = `₱${activeTenant.elecFee.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`;
-      document.getElementById('tenant-water-fee').textContent = `₱${activeTenant.waterFee.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`;
+      document.getElementById('tenant-rent-label').textContent = activeTenant.spaceType === 'Stall' ? 'Monthly rent' : `${activeTenant.leaseModel || 'Daily'} lease`;
+      document.getElementById('tenant-base-rent').textContent = activeTenant.ratePending
+        ? 'Set by market'
+        : `₱${activeTenant.baseRent.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`;
+      document.getElementById('tenant-elec-fee').textContent = activeTenant.spaceType === 'Stall' || activeTenant.elecFee > 0
+        ? `₱${activeTenant.elecFee.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`
+        : activeTenant.utilityBilling === 'none' ? 'Not charged' : 'As recorded';
+      document.getElementById('tenant-water-fee').textContent = activeTenant.spaceType === 'Stall' || activeTenant.waterFee > 0
+        ? `₱${activeTenant.waterFee.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`
+        : activeTenant.utilityBilling === 'none' ? 'Not charged' : 'As recorded';
 
       const badge = document.getElementById('tenant-balance-badge');
       const payBtn = document.getElementById('btn-tenant-pay');
       const openNotice = tenantPaymentNotices.find(notice => notice.invoice === activeTenant.invoiceId && ['Pending verification', 'Verified'].includes(notice.status));
 
-      if (activeTenant.isPaid) {
+      if (activeTenant.ratePending) {
+        badge.textContent = 'Rate pending';
+        badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-mono bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300';
+        payBtn.textContent = 'Awaiting daily rate';
+        payBtn.disabled = true;
+        payBtn.classList.add('opacity-60', 'cursor-not-allowed');
+      } else if (activeTenant.isPaid) {
         badge.textContent = 'Settled';
         badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-mono bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400';
         payBtn.textContent = '✓ Settled';
@@ -4423,7 +5333,9 @@
         payBtn.disabled = true;
         payBtn.classList.add('opacity-60', 'cursor-not-allowed');
       } else {
-        badge.textContent = activeTenant.amountPaid > 0 ? 'Partially paid' : 'Due Dec 15';
+        badge.textContent = activeTenant.amountPaid > 0
+          ? 'Partially paid'
+          : activeTenant.leaseModel === 'Daily' ? 'Daily fee due' : 'Due Dec 15';
         badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-mono bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400';
         payBtn.textContent = 'Report Payment';
         payBtn.disabled = false;
@@ -4431,11 +5343,44 @@
       }
 
       renderTenantTable();
+      renderTenantAvailableSpaces();
+    }
+
+    function syncTenantAdditionalInvoices() {
+      const profile = tenantProfiles.find(item => item.id === activeTenant.tenantId);
+      if (!profile) return;
+      adminStatements
+        .filter(statement => statement.tenantId === profile.id)
+        .forEach(statement => {
+          const invoiceNumber = adminStatementId(statement);
+          const invoice = tenantInvoices.find(item => item.invoice === invoiceNumber);
+          const receipt = statement.method.match(/\((OR-[^)]+)\)/)?.[1] || null;
+          if (invoice) {
+            invoice.amount = statement.amount;
+            invoice.paid = statement.paid;
+            invoice.status = statement.status;
+            invoice.receipt = receipt;
+          } else {
+            tenantInvoices.push({
+              period: adminStatementPeriodLabel(statement),
+              invoice: invoiceNumber,
+              amount: statement.amount,
+              paid: statement.paid,
+              status: statement.status,
+              receipt
+            });
+          }
+        });
     }
 
     function renderTenantTable() {
       const tbody = document.getElementById('tenant-table-body');
       if (!tbody) return;
+
+      if (!tenantInvoices.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-8 text-center text-sm text-zinc-500">No statement has been issued yet. The market will set your space rate and billing details.</td></tr>';
+        return;
+      }
 
       tbody.innerHTML = tenantInvoices.map(inv => {
         const isPaid = inv.status === 'Paid';
@@ -4454,7 +5399,7 @@
           ? `<button onclick="showToast('Downloading ${inv.receipt}.pdf...')" class="font-mono text-xs text-zinc-900 dark:text-white underline hover:opacity-75 cursor-pointer">${inv.receipt}</button>`
           : notice
             ? `<span class="text-[11px] text-zinc-500">Awaiting cashier / accounting</span>`
-            : `<div class="flex items-center justify-end gap-2">${inv.receipt ? `<span class="font-mono text-[10px] text-zinc-500">${inv.receipt}</span>` : ''}<button onclick="openPaymentModal()" class="font-mono text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer">${isPartial ? 'Report payment →' : 'Report payment →'}</button></div>`;
+            : `<div class="flex items-center justify-end gap-2">${inv.receipt ? `<span class="font-mono text-[10px] text-zinc-500">${inv.receipt}</span>` : ''}<button onclick="openPaymentModal('${adminEscape(inv.invoice)}')" class="font-mono text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer">Report payment →</button></div>`;
 
         return `
           <tr class="hover:bg-zinc-50/80 dark:hover:bg-zinc-900/40">
@@ -4552,25 +5497,57 @@
       });
     }
 
+    function openTenantSpaceDetails() {
+      const space = stallInventory.find(item => item.number === activeTenant.stall);
+      const rateText = activeTenant.ratePending
+        ? 'Rate set by market'
+        : space ? marketSpaceRateText(space) : `${adminMoney(activeTenant.baseRent)} / ${activeTenant.leaseModel || 'period'}`;
+      const utilityText = space
+        ? marketSpaceUtilityText(space)
+        : activeTenant.spaceType === 'Stall' ? 'Water and electricity billed separately' : marketSpaceUtilityText({ spaceType: activeTenant.spaceType, utilityBilling: activeTenant.utilityBilling });
+      openModal({
+        tag: 'TENANT PROFILE',
+        title: 'Space & billing details',
+        bodyHtml: `<div class="space-y-3 text-xs">
+          <div class="flex justify-between gap-4 border-b border-zinc-200 py-2 dark:border-zinc-800"><span class="text-zinc-500">Space</span><span class="text-right font-medium">${adminEscape(marketSpaceBadge(activeTenant.spaceType, activeTenant.stall))}</span></div>
+          <div class="flex justify-between gap-4 border-b border-zinc-200 py-2 dark:border-zinc-800"><span class="text-zinc-500">Section</span><span class="text-right">${adminEscape(activeTenant.section)}</span></div>
+          <div class="flex justify-between gap-4 border-b border-zinc-200 py-2 dark:border-zinc-800"><span class="text-zinc-500">Lease rate</span><span class="text-right font-mono">${adminEscape(rateText)}</span></div>
+          <div class="flex justify-between gap-4 py-2"><span class="text-zinc-500">Utilities</span><span class="max-w-[65%] text-right">${adminEscape(utilityText)}</span></div>
+          <p class="text-[11px] leading-relaxed text-zinc-500">A new space selection must be reviewed by the market before it changes your current lease.</p>
+        </div>`,
+        primaryText: null
+      });
+    }
+
     function openSOAModal() {
+      if (activeTenant.ratePending) {
+        showToast('The market must set the daily rate before a statement can be issued.');
+        return;
+      }
       syncActiveTenantInvoiceState();
       const balanceDue = Math.max(0, activeTenant.amountDue - (activeTenant.amountPaid || 0));
+      const baseRateLabel = activeTenant.spaceType === 'Stall' ? 'Monthly stall rent' : `${activeTenant.leaseModel || 'Daily'} space fee`;
+      const utilityValue = fee => fee > 0
+        ? `₱${fee.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`
+        : activeTenant.spaceType === 'Stall'
+          ? '₱0.00'
+          : activeTenant.utilityBilling === 'none' ? 'Not charged' : 'Not yet recorded';
       openModal({
         tag: 'STATEMENT OF ACCOUNT',
-        title: `${activeTenant.invoiceId} • Stall ${activeTenant.stall}`,
+        title: `${activeTenant.invoiceId} • ${marketSpaceBadge(activeTenant.spaceType, activeTenant.stall)}`,
         bodyHtml: `
           <div class="space-y-3 text-xs">
             <div class="flex justify-between py-2 border-b border-zinc-200 dark:border-zinc-800">
-              <span class="text-zinc-500">Monthly Base Stall Rent</span>
+              <span class="text-zinc-500">${baseRateLabel}</span>
               <span class="font-mono font-medium text-zinc-900 dark:text-white">₱${activeTenant.baseRent.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span>
             </div>
             <div class="flex justify-between py-2 border-b border-zinc-200 dark:border-zinc-800">
               <span class="text-zinc-500">Sub-Meter Electricity</span>
-              <span class="font-mono font-medium text-zinc-900 dark:text-white">₱${activeTenant.elecFee.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span>
+              <span class="font-mono font-medium text-zinc-900 dark:text-white">${utilityValue(activeTenant.elecFee)}</span>
             </div>
             <div class="flex justify-between py-2 border-b border-zinc-200 dark:border-zinc-800">
               <span class="text-zinc-500">Water Utility Allocation</span>
-              <span class="font-mono font-medium text-zinc-900 dark:text-white">₱${activeTenant.waterFee.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</span>
+              <span class="font-mono font-medium text-zinc-900 dark:text-white">${utilityValue(activeTenant.waterFee)}</span>
             </div>
             <div class="flex justify-between pt-2 text-sm font-semibold text-zinc-900 dark:text-white">
               <span>Total Statement Due</span>
@@ -4597,15 +5574,28 @@
       });
     }
 
-    function openPaymentModal() {
-      const balanceDue = Math.max(0, activeTenant.amountDue - (activeTenant.amountPaid || 0));
-      if (tenantPaymentNotices.some(notice => notice.invoice === activeTenant.invoiceId && ['Pending verification', 'Verified'].includes(notice.status))) {
+    function openPaymentModal(invoiceId = activeTenant.invoiceId) {
+      paymentInvoiceId = invoiceId;
+      const statement = adminStatements.find(item => adminStatementId(item) === invoiceId);
+      const invoice = tenantInvoices.find(item => item.invoice === invoiceId);
+      if (invoiceId === activeTenant.invoiceId && activeTenant.ratePending) {
+        showToast('The market must set the daily rate before payment can be reported.');
+        return;
+      }
+      const invoiceAmount = statement?.amount ?? invoice?.amount ?? activeTenant.amountDue;
+      const invoicePaid = statement?.paid ?? invoice?.paid ?? (invoiceId === activeTenant.invoiceId ? activeTenant.amountPaid : 0);
+      const balanceDue = Math.max(0, invoiceAmount - Number(invoicePaid || 0));
+      if (balanceDue <= 0) {
+        showToast('This invoice has no remaining balance.');
+        return;
+      }
+      if (tenantPaymentNotices.some(notice => notice.invoice === invoiceId && ['Pending verification', 'Verified'].includes(notice.status))) {
         showToast('A payment report is already awaiting cashier and accounting review.');
         return;
       }
       openModal({
         tag: 'PAYMENT REPORT · VERIFICATION REQUIRED',
-        title: `Report payment for ${activeTenant.invoiceId}`,
+        title: `Report payment for ${invoiceId}`,
         bodyHtml: `
           <div class="space-y-4 text-xs">
             <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
@@ -4635,8 +5625,13 @@
       const channel = document.getElementById('payment-channel-select')?.value;
       const reference = document.getElementById('payment-notice-reference')?.value.trim();
       const amount = Number(document.getElementById('payment-notice-amount')?.value);
-      const balanceDue = Math.max(0, activeTenant.amountDue - Number(activeTenant.amountPaid || 0));
-      if (isMonthClosed(activeBillingPeriod())) {
+      const invoiceId = paymentInvoiceId || activeTenant.invoiceId;
+      const statement = adminStatements.find(item => adminStatementId(item) === invoiceId);
+      const invoice = tenantInvoices.find(item => item.invoice === invoiceId);
+      const invoiceAmount = statement?.amount ?? invoice?.amount ?? activeTenant.amountDue;
+      const invoicePaid = statement?.paid ?? invoice?.paid ?? (invoiceId === activeTenant.invoiceId ? activeTenant.amountPaid : 0);
+      const balanceDue = Math.max(0, invoiceAmount - Number(invoicePaid || 0));
+      if (isMonthClosed(statement?.period || activeBillingPeriod())) {
         showToast('This billing period is closed. Contact the Market Administrator about the next statement.');
         return false;
       }
@@ -4644,22 +5639,23 @@
         showToast(`Enter a valid payment channel, reference, and amount up to ${adminMoney(balanceDue)}.`);
         return false;
       }
-      if (tenantPaymentNotices.some(notice => notice.invoice === activeTenant.invoiceId && ['Pending verification', 'Verified'].includes(notice.status))) {
+      if (tenantPaymentNotices.some(notice => notice.invoice === invoiceId && ['Pending verification', 'Verified'].includes(notice.status))) {
         showToast('A payment report is already awaiting review for this invoice.');
         return false;
       }
       tenantPaymentNotices.unshift({
         id: cashRecordId('PAY-NOTICE'),
-        invoice: activeTenant.invoiceId,
-        stall: activeTenant.stall,
-        tenant: activeTenant.name,
+        invoice: invoiceId,
+        stall: statement?.stall || activeTenant.stall,
+        tenant: statement?.tenant || activeTenant.name,
         amount,
         channel,
         reference,
         status: 'Pending verification',
         submittedAt: cashDateLabel()
       });
-      recordAuditEvent(`Submitted ${channel} payment notice · Stall ${activeTenant.stall}`, 'PAYMENT', activeTenant.name);
+      recordAuditEvent(`Submitted ${channel} payment notice · Stall ${statement?.stall || activeTenant.stall}`, 'PAYMENT', activeTenant.name);
+      paymentInvoiceId = null;
       syncTenantUI();
       if (currentView === 'admin') renderAdminWorkspace();
       showToast('Payment reported. Cashier verification and Accounting posting are still required.');
@@ -4742,12 +5738,32 @@
     }
 
     let toastTimeout;
-    function showToast(message) {
+    function showToast(message, action = null) {
       const toast = document.getElementById('toast');
       const msgEl = document.getElementById('toast-message');
       if (!toast || !msgEl) return;
 
       msgEl.textContent = message;
+      const actionButton = document.getElementById('toast-undo-button');
+      clearTimeout(toastActionTimeout);
+      if (action && actionButton) {
+        actionButton.textContent = action.label;
+        actionButton.setAttribute('aria-label', `${action.label} the last display order change`);
+        actionButton.classList.remove('hidden');
+        actionButton.onclick = () => {
+          actionButton.classList.add('hidden');
+          action.onAction();
+        };
+        toastActionTimeout = setTimeout(() => {
+          actionButton.classList.add('hidden');
+          actionButton.onclick = null;
+          marketSpaceUndoOrder = null;
+        }, 6000);
+      } else {
+        actionButton?.classList.add('hidden');
+        if (actionButton) actionButton.onclick = null;
+        marketSpaceUndoOrder = null;
+      }
       toast.classList.remove('hidden');
       requestAnimationFrame(() => {
         toast.classList.remove('translate-y-2', 'opacity-0');
@@ -4757,7 +5773,42 @@
       toastTimeout = setTimeout(() => {
         toast.classList.add('translate-y-2', 'opacity-0');
         setTimeout(() => toast.classList.add('hidden'), 300);
-      }, 3200);
+      }, action ? 6000 : 3200);
+    }
+
+    function handleMotionPointerMove(event) {
+      if (event.pointerType !== 'mouse' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      const target = event.target instanceof Element ? event.target : null;
+      const card = target?.closest('.spotlight-card');
+      if (card) {
+        const bounds = card.getBoundingClientRect();
+        card.style.setProperty('--spotlight-x', `${event.clientX - bounds.left}px`);
+        card.style.setProperty('--spotlight-y', `${event.clientY - bounds.top}px`);
+      }
+      const button = target?.closest('.magnetic-button');
+      if (button && !prefersReducedMotion()) {
+        const bounds = button.getBoundingClientRect();
+        const radius = Math.max(bounds.width, bounds.height, 1) / 2;
+        const x = Math.max(-5, Math.min(5, ((event.clientX - bounds.left - bounds.width / 2) / radius) * 5));
+        const y = Math.max(-4, Math.min(4, ((event.clientY - bounds.top - bounds.height / 2) / radius) * 4));
+        button.style.setProperty('--magnetic-x', `${x}px`);
+        button.style.setProperty('--magnetic-y', `${y}px`);
+      }
+    }
+
+    function handleMotionPointerOut(event) {
+      if (!(event.target instanceof Element)) return;
+      const related = event.relatedTarget instanceof Element ? event.relatedTarget : null;
+      const card = event.target.closest('.spotlight-card');
+      if (card && !card.contains(related)) {
+        card.style.removeProperty('--spotlight-x');
+        card.style.removeProperty('--spotlight-y');
+      }
+      const button = event.target.closest('.magnetic-button');
+      if (button && !button.contains(related)) {
+        button.style.setProperty('--magnetic-x', '0px');
+        button.style.setProperty('--magnetic-y', '0px');
+      }
     }
 
     // =========================================================================
@@ -4770,6 +5821,13 @@
       }
       updateManilaClock();
       setInterval(updateManilaClock, 1000);
+      document.addEventListener('pointermove', handleMotionPointerMove);
+      document.addEventListener('pointerout', handleMotionPointerOut);
+      const adminWorkspace = document.getElementById('admin-workspace-content');
+      adminWorkspace?.addEventListener('dragstart', handleMarketSpaceDragStart);
+      adminWorkspace?.addEventListener('dragover', handleMarketSpaceDragOver);
+      adminWorkspace?.addEventListener('drop', handleMarketSpaceDrop);
+      adminWorkspace?.addEventListener('dragend', finishMarketSpaceDrag);
       renderAdminTable();
       syncTenantUI();
 
